@@ -1,0 +1,101 @@
+Here’s what I want to do now.  
+
+I’ve created a board game called Tanimos, which is like dominoes but with Tangram pieces.  The game mechanics are a work in progress, though the game is playable in its current state.
+
+I’d like you to make the game for me on Board Game Arena using BGA Studio.  I’ll also need you to be a tester, both of the BGA implementation and as a playtester of the game.  Maybe sometimes you’ll play yourself and sometimes I’ll play against you and other agents.  I’ll also need your help with making new goals, evaluating existing goals, and adjusting game mechanics.
+
+Another Claude code session has already gone through BGA Studio and its tutorials.  Everything it’s done is documented in this repo: BGAStudioWork at folder “C:\GitHubPersonal\BGAStudioWork”
+You’ll need to connect to Chrome to work in the chrome browser.
+
+Tanimos rules:
+
+Tanimos is a game of placing Tangram pieces on an ever-expanding board.
+
+Objective:
+ 
+The objective is to be the first person to score 15 (or maybe a different amount depending on players.  We’ll adjust this as we go) or more points through the completion of Goal cards.
+
+Pieces "C:\GitHubPersonal\Tanimos\references\TangramPieces3_page2.png":
+
+There are 5 pieces:  small triangle, medium triangle, large triangle, square, and parallelogram, the same pieces as tangrams with the same proportions.
+
+Goal Cards:
+
+These cards ("C:\GitHubPersonal\Tanimos\references\v4_TangramGoals_Easy.png" and "C:\GitHubPersonal\Tanimos\references\v4_TangramGoals_Easy_02.png") show a tangram orientation to complete.  You complete it if the last piece you place forms the shape on the board.  If you complete it exactly, you score the number in the lower right corner.  If you complete the outline, you score the number in the upper right corner.  If you complete the mirror or the mirror outline of the shape, you score the number in the lower left corner.  You do not get any points if someone else completes your goal shape, YOU must be the one to place the last piece.
+
+Your playing space:
+
+You will have 3 face up goal cards and three shapes in your shape cache.  All are public information.
+
+In your turn:
+
+In your turn, you play a shape of your choice from the 3 shapes in your game cache and place it on the game board.  If the piece you place completes a goal, claim the goal by setting it in your score pile and replacing it with a new goal from the top of the goal deck.
+
+You then get a new piece into your shape cache (see Getting a new piece into your shape cache below)
+
+You MUST play a shape during your turn.
+
+Playing a Shape
+
+There are 2 rules to playing a shape:
+
+1)	It must be played along an edge of a shape on the board
+
+2)	At least 2 black dots on the shapes must line-up with 2 black dots from pieces already on the board (so the square could not be placed along the hypotenuse of the large triangle, but it could along the hypotenuse of the medium triangle)
+
+If you are the very first player, these 2 rules do not apply and you simply pick a shape and put it on the board.
+
+Shapes can be rotated and flipped however you like (though the parallelogram is the only shape that would require a flip).
+
+Holes are allowed on the game board.
+
+Claiming a Goal
+
+You claim a goal and the points associated with the goal when you place the last piece that makes the Goal Shape somewhere on the board.  You only get it once, for the last piece placed.  You only claim a goal card if YOU complete the Goal Shape, not if an opponent completes that exact shape.
+
+No take backs.  
+
+The shape remains on the game board for other players to build off of.
+
+Getting a new piece into your shape cache:
+
+This is the mechanic I’ve had the hardest time figuring out.  At first, it was roll a die to decide which new shape you’d add to your cache.  Currently, we have a selection process.  There are 3 pieces seen next to the board that you can choose from.  Pick one and add it to your cache then choose one of the 5 pieces to replace the shape you took in the choice of 3 selection pieces.  I’m trying to figure out if there’s another way to do this.  Maybe something like ticket to ride, where there is a collection of options or a random choice?  One way or another, I want players to not always get exactly what they need exactly when they need it all the time in terms of shapes.
+
+Setup:
+
+Everyone is dealt 3 goal cards.  A starting player is chosen at random.  A large triable, a square, and a parallelogram are put out as the three shape options.  Then players go around clockwise and execute the “Getting a new piece into your shape cache” until they all have 3 pieces in their shape cache.  Then the first player places the first shape.  We might change this 
+
+Winning
+ 
+The first player to score at least 15 goal points wins.  2nd, 3rd, and 4th is then awarded by points. 
+
+How to view the score.
+
+Each player should get a piece that represents themselves (square, parallelogram, or one of the size triangles, and they should point a corner of that pieces at a side of the Score Ticker "C:\GitHubPersonal\Tanimos\references\ScoreTicker.png" to keep track.
+
+
+On BGA, we should give the ability to zoom or rotate the board to get a perspective.
+
+You can play the game with the black-and-white or color version.  It will not affect gameplay.  On BGA, you should be able to toggle your visuals.  Goal cards will also change color.  In color version, Large Triangles will be a nice shade of blue, Medium Triangles will be a nice shade of green, Small Triangles will be a nice shade of red, Squares, instead of having white with black dots will have have black with white dots , and parallelograms will be the same white with black dots.  This is because in the physical game, you will have the option to flip cards or pieces over for color, but parallelogram must be the same color on both sides.
+
+
+I’ll also need you to write and update the rule book and create art for the game.
+
+Please write all the documentation/skills you need about BGA Studio in the BGAStudioWork work repo C:\GitHubPersonal\BGAStudioWork .
+
+If you need to make any art, you can use Paint.NET that is installed on this computer (or anything else you think is best to create 2D art).  Blender might also be need (installed on this computer)
+
+Please feel free to search online for anything you need to develop for BGA Studio.
+
+Please feel free to look online for other game mechanics you might suggest.  Like for how to get new pieces into your cache.
+
+Make whatever documentation you need in a docs folder, including but not limited to rules, future improvements, session notes, etc.
+
+References:
+What the tanimos pieces look like:  "C:\GitHubPersonal\Tanimos\references\TangramPieces3_page2.png"
+What the Goal cards look like:  "C:\GitHubPersonal\Tanimos\references\v4_TangramGoals_Easy.png" and "C:\GitHubPersonal\Tanimos\references\v4_TangramGoals_Easy_02.png"
+What the Score Ticker looks like:  "C:\GitHubPersonal\Tanimos\references\ScoreTicker.png"
+
+You are allowed to commit and push to the original repo, BGAStudioWork C:\GitHubPersonal\BGAStudioWork.  You are also allowed to commit and push to this repo Tanimos C:\GitHubPersonal\Tanimos.  You are not allowed to touch other repos right now.  You are allowed to deploy to the BGAStudio to test games, but don’t fully release until I say so.  You are allowed to update my databases in BGAStudio.  Please do not commit any passwords or sensitive information.
+
+Let me know if you have questions or are blocked by anything.  Otherwise, try not to bother me.  Thanks!

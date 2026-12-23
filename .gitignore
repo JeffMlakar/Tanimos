@@ -1,0 +1,36 @@
+# Local secrets and deployment config
+.env
+.env.*
+*.local
+sftp.json
+.vscode/sftp.json
+*.ppk
+*.pem
+id_rsa*
+id_ed25519*
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.swp
+
+# Dependencies and build output
+node_modules/
+vendor/
+.phpunit.cache/
+.vitest/
+coverage/
+
+# bga_sync.py upload manifest
+.bga-sync.json
+
+# BGA-maintained framework stubs: download fresh with `python tools/bga_sync.py helpers <project>`
+_ide_helper.php
+bga-framework.d.ts
+
+# BGA client library type definitions (download per project, see docs)
+bga-*.d.ts
+
+# Python
+__pycache__/
+*.pyc
