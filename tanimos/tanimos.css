@@ -164,3 +164,37 @@
     .tnm-bar .tnm-player { flex-wrap: wrap; }
     .tnm-board-wrap { height: 70vh; }
 }
+
+/* ---------- controls around the shape being placed ---------- */
+.tnm-piece-controls {
+    position: absolute; z-index: 3; display: flex; gap: 5px; padding: 4px; border-radius: 22px;
+    background: rgba(20,30,24,.55); box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.tnm-piece-controls[hidden], .tnm-piece-controls button[hidden] { display: none; }
+.tnm-piece-controls button {
+    width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #222; background: #fff; color: #222;
+    font-size: 20px; line-height: 1; padding: 0; cursor: pointer;
+}
+.tnm-piece-controls button:hover { background: #ffe9b0; }
+.tnm-piece-controls button:disabled { opacity: .35; cursor: default; background: #ddd; }
+.tnm-piece-controls .tnm-pctl-ok { background: #1bb34b; color: #fff; border-color: #0d6b2b; font-weight: bold; }
+.tnm-piece-controls .tnm-pctl-ok:hover { background: #159a3f; }
+.tnm-piece-controls .tnm-pctl-ok:disabled { background: #ddd; color: #222; border-color: #222; }
+.tnm-piece-controls .tnm-pctl-cancel { font-size: 16px; }
+
+/* ---------- colour / black and white switch on the table ---------- */
+.tnm-controls .tnm-style-btn { margin-top: 8px; display: flex; align-items: center; justify-content: center; }
+.tnm-style-btn span {
+    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #111; box-sizing: border-box;
+    background: conic-gradient(#1f6fd0 0 33%, #1b9e4b 0 66%, #d7263d 0);      /* black and white now: shows colour */
+}
+.tnm-style-colour .tnm-style-btn span { background: linear-gradient(90deg, #111 50%, #fff 50%); }
+
+/* ---------- buttons to turn one's own goal cards ---------- */
+.tnm-card-rot { position: absolute; right: 5px; top: 36px; display: flex; gap: 2px; }
+.tnm-card-rot button {
+    width: 19px; height: 19px; border-radius: 50%; border: 1px solid #555; background: #f4efe4; color: #222;
+    font-size: 12px; line-height: 1; padding: 0; cursor: pointer;
+}
+.tnm-card-rot button:hover { background: #ffe9b0; border-color: #111; }
+.tnm-card-big .tnm-card-rot { display: none; }

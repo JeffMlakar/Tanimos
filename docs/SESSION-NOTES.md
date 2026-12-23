@@ -47,6 +47,17 @@ narrow (phone-width) iframe renders, scaled by BGA.
 - Enter did not confirm a placement (BGA uses Enter for the chat).
 - The player's own goal cards were below the table, out of view; they are now in a bar above it.
 
+### Added after the designer's first look (same day)
+
+- Buttons next to the shape being placed (turn, flip, confirm, cancel), shown once it has been
+  set down, also where it does not fit. Turning skips orientations with no legal spot anywhere.
+- Players turn their own goal cards; everyone sees it (`actRotateGoal`, allowed out of turn,
+  stored in the `goalRot` global, notification `goalRotated`).
+- A button on the table switches between colour and black and white.
+- Played on table 1020316 (2 players): card turned out of turn and seen from the other seat
+  after a reload; turning another player's card by a forged call rejected; shape dropped on a red
+  spot, turned and confirmed with the on-table buttons.
+
 ### Not done / not verified
 
 - **Nothing is pushed to GitHub**: `git push` is refused for both repositories (HTTP 403, the

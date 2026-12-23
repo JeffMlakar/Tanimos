@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Tanimos\States;
 
+use Bga\GameFramework\Actions\CheckAction;
 use Bga\GameFramework\Actions\Types\IntParam;
 use Bga\GameFramework\StateType;
 use Bga\GameFramework\States\GameState;
@@ -26,6 +27,15 @@ class ChooseRefill extends GameState
     {
         $refill = $this->game->refillChoice();
         return ['slot' => $refill['slot'] ?? 0, 'types' => $refill['types'] ?? []];
+    }
+
+    /** Display only, allowed for every player at any time: see Game::rotateGoal. */
+    #[PossibleAction]
+    #[CheckAction(false)]
+    public function actRotateGoal(#[IntParam(min: 1, max: 999)] int $goalId, #[IntParam(min: 0, max: 7)] int $rot, int $currentPlayerNo)
+    {
+        $this->game->gamestate->checkPossibleAction('actRotateGoal');
+        $this->game->rotateGoal($currentPlayerNo, $goalId, $rot);
     }
 
     /** @param int $choice 0 or 1: which of the two drawn shapes goes on offer */

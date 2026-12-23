@@ -230,6 +230,27 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /** @return int[] goal card numbers face up in front of a player, in a stable order */
+    /** How each goal card is turned on the table (display only): [goalId => 0..7], steps of 45 degrees. */
+    public function goalRotations(): array
+    {
+        return $this->bga->globals->get('goalRot', []) ?? [];
+    }
+
+    /**
+     * A player turns one of their own goal cards (to compare it with the table). Allowed at any
+     * time, also when it is not their turn; it changes nothing in the game. Everyone sees it.
+     */
+    public function rotateGoal(int $playerNo, int $goalId, int $rot): void
+    {
+        if (!in_array($goalId, $this->goalsInHand($playerNo), true)) {
+            throw new \Bga\GameFramework\UserException(clienttranslate('You can only turn your own goal cards'));
+        }
+        $all = $this->goalRotations();
+        $all[$goalId] = $rot;
+        $this->bga->globals->set('goalRot', $all);
+        $this->bga->notify->all('goalRotated', '', ['playerNo' => $playerNo, 'goalId' => $goalId, 'rot' => $rot]);
+    }
+
     public function goalsInHand(int $playerNo): array
     {
         return array_map('intval', $this->bga->db->getSingleValueList(
@@ -300,6 +321,7 @@ class Game extends \Bga\GameFramework\Table
         $result['board'] = $this->getPieces('board');
         $result['offer'] = $this->getPieces('offer');
         $result['deckCount'] = $this->deckCount();
+        $result['goalRot'] = (object) $this->goalRotations();
         $result['goalDefs'] = Goals::CARDS;
         $result['target'] = $this->targetScore();
         $result['supplyMode'] = $this->supplyMode();

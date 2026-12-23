@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Tanimos\States;
 
+use Bga\GameFramework\Actions\CheckAction;
 use Bga\GameFramework\Actions\Types\IntParam;
 use Bga\GameFramework\Actions\Types\StringParam;
 use Bga\GameFramework\StateType;
@@ -31,6 +32,15 @@ class DraftPiece extends GameState
             'supplyMode' => $this->game->supplyMode(),
             'setup' => count($this->game->getPieces('board')) === 0,
         ];
+    }
+
+    /** Display only, allowed for every player at any time: see Game::rotateGoal. */
+    #[PossibleAction]
+    #[CheckAction(false)]
+    public function actRotateGoal(#[IntParam(min: 1, max: 999)] int $goalId, #[IntParam(min: 0, max: 7)] int $rot, int $currentPlayerNo)
+    {
+        $this->game->gamestate->checkPossibleAction('actRotateGoal');
+        $this->game->rotateGoal($currentPlayerNo, $goalId, $rot);
     }
 
     #[PossibleAction]

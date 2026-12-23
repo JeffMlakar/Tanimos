@@ -126,13 +126,18 @@ The target can be changed before the game: 10 points for a short game, 20 for a 
 
 ## Playing on Board Game Arena
 
-- Click a shape of your cache, then click on the table where it should go. The shape jumps to the
-  nearest legal spot (blue outline) or shows a red dashed outline where it does not fit.
-  Turn it with the ↺ ↻ buttons or **R** / **Shift+R**, flip the parallelogram with **Flip** or
-  **F**, then press **Confirm** (or **Enter**). **Esc** cancels the selection.
+- Click a shape of your cache, then click on the table where it should go. The shape is set down
+  there: on the nearest legal spot (green outline), or with a red dashed outline if it does not
+  fit there. Buttons then appear next to the shape: ↺ ↻ turn it, ⇄ flips the parallelogram,
+  ✓ confirms, ✕ cancels. Turning skips the orientations in which the shape cannot be placed
+  anywhere on the table. Click another place to move the shape.
+  The same is in the status bar and on the keyboard: **R** / **Shift+R**, **F**, **Enter**, **Esc**.
+- Turn your own goal cards with the ↺ ↻ buttons on each card, to compare them with the table.
+  The other players see your cards as you have turned them. It changes nothing in the game.
 - When your placement would complete one of your cards, the status bar says so before you confirm.
 - Drag the table to move it; zoom with the mouse wheel, a pinch, or the + − buttons; turn the whole
   table in steps of 45° with the two round arrows; the last button shows everything.
-- Preferences (☰ menu): **Shapes** — black and white, or colour (large triangle blue, medium green,
-  small red, square black, parallelogram white); **Mouse wheel over the table** — zoom or scroll.
+- The round button under the table buttons switches between black and white and colour (large
+  triangle blue, medium green, small red, square black, parallelogram white). The same choice is
+  in the preferences (☰ menu), with **Mouse wheel over the table** — zoom or scroll.
 - Hover a goal card to see it large with the meaning of its three numbers.

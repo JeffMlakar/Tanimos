@@ -12,7 +12,7 @@ const MIN_SCALE = 9, MAX_SCALE = 110;
 export class BoardView {
     /**
      * @param {HTMLElement} container
-     * @param {{ onClick?: (w: {x: number, y: number}) => void, onHover?: (w: {x: number, y: number}) => void, wheelZooms?: () => boolean }} handlers
+     * @param {{ onClick?: (w: {x: number, y: number}) => void, onHover?: (w: {x: number, y: number}) => void, wheelZooms?: () => boolean, onViewChange?: () => void }} handlers
      */
     constructor(container, handlers = {}) {
         this.handlers = handlers;
@@ -41,6 +41,19 @@ export class BoardView {
         this.root.setAttribute('transform', `translate(${w / 2} ${h / 2}) scale(${v.scale}) rotate(${45 * v.rot}) translate(${-v.cx} ${-v.cy})`);
         // keep score labels upright and at a constant size
         for (const t of this.layerFx.querySelectorAll('.tnm-fx-label')) this._placeLabel(t);
+        if (this.handlers.onViewChange) this.handlers.onViewChange();
+    }
+    /** Bounding box, in pixels of the SVG, of world points [[x, y], ...]. */
+    screenBox(pts) {
+        const [w, h] = this.size(), v = this.view;
+        const a = (45 * v.rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const [x, y] of pts) {
+            const dx = x - v.cx, dy = y - v.cy;
+            const sx = w / 2 + v.scale * (dx * c - dy * s), sy = h / 2 + v.scale * (dx * s + dy * c);
+            if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
+        }
+        return { x0, y0, x1, y1, w, h };
     }
     /** World point under a mouse/touch event, whatever zoom the page applies. */
     worldFromEvent(e) {

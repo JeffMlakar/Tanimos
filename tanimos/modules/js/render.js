@@ -72,19 +72,24 @@ export function goalFromServer(id, def) {
     return { id: Number(id), outline: def.outline, exact: def.exact, mirror: def.mirror, pieces: def.pieces.map(([t, ori, pos]) => ({ t, ori, pos })) };
 }
 
-export function goalShapes(goal) {
-    return goal.pieces.map((p) => G.makePiece(p.t, p.ori, p.pos));
+/** The figure of a goal, turned by rot steps of 45 degrees (how its owner has turned the card). */
+export function goalShapes(goal, rot = 0) {
+    const shapes = goal.pieces.map((p) => G.makePiece(p.t, p.ori, p.pos));
+    return rot ? shapes.map((s) => G.transformShape(s, rot)) : shapes;
+}
+export function goalShapeSvg(goal, rot = 0) {
+    return shapesSvg(goalShapes(goal, rot), { cls: 'tnm-card-shape', margin: 0.15, unitsMin: 3 });
 }
 
 /**
  * A goal card, laid out like the printed ones: the shape top left, the outline score top right,
  * the mirror score bottom left, the exact score circled bottom right.
  */
-export function goalCard(goal, labels, { small = false } = {}) {
+export function goalCard(goal, labels, { small = false, rot = 0 } = {}) {
     const el = document.createElement('div');
     el.className = 'tnm-card' + (small ? ' tnm-card-small' : '');
     el.dataset.goal = goal.id;
-    el.appendChild(shapesSvg(goalShapes(goal), { cls: 'tnm-card-shape', margin: 0.15, unitsMin: 3 }));
+    el.appendChild(goalShapeSvg(goal, rot));
     if (!small) {
         el.insertAdjacentHTML('beforeend', `
             <div class="tnm-card-num tnm-card-outline"><b>${goal.outline}</b><span>${labels.outline}</span></div>
