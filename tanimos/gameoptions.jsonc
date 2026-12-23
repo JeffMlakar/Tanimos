@@ -1,23 +1,28 @@
+// Table options. Ids 100-199; never change an id or a value key once the game is released.
+// After changing this file: project page -> "Reload game options configuration".
 {
-  // option ids should be between 100 and 199
-  // See https://en.doc.boardgamearena.com/Options_and_preferences:_gameoptions.json,_gamepreferences.json for more details
-  /*
-  EXAMPLE:
-
-  "101": {
-    "name": "Draft variant",
+  "100": {
+    "name": "Points to win",
     "values": {
-      "0": {
-        "name": "No draft"
-      },
+      "10": { "name": "10 points", "tmdisplay": "10 points", "description": "A shorter game" },
+      "15": { "name": "15 points" },
+      "20": { "name": "20 points", "tmdisplay": "20 points", "description": "A longer game" }
+    },
+    "default": 15
+  },
+  "101": {
+    "name": "New shapes",
+    "values": {
       "1": {
-        "name": "Draft",
-        "description": "Add a draft at the beginning of the game"
-        "tmdisplay": "Draft",
-        "nobeginner": true
+        "name": "Choose the replacement",
+        "description": "After taking one of the 3 shapes on offer, you choose which shape replaces it."
+      },
+      "2": {
+        "name": "Random replacement",
+        "tmdisplay": "Random replacement",
+        "description": "After taking one of the 3 shapes on offer, a random shape replaces it."
       }
     },
-    "default": 0
+    "default": 1
   }
-  */
 }

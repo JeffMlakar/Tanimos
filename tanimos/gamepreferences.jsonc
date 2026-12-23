@@ -1,26 +1,12 @@
+// Per-player interface preferences. After changing this file: project page -> "Reload game options configuration".
 {
-  // user preferences ids should be between 100 and 199
-  // See https://en.doc.boardgamearena.com/Options_and_preferences:_gameoptions.json,_gamepreferences.json for more details
-  /*
-  EXAMPLE:
-
   "100": {
-    "name": "Colorblind Support",
+    "name": "Shapes",
+    "needReload": false,
     "values": {
-      "0": {
-        "name": "None",
-        "cssPref": "colorblind_off"
-      },
-      "1": {
-        "name": "Numbers",
-        "cssPref": "colorblind_on"
-      },
-      "2": {
-        "name": "Shapes",
-        "cssPref": "colorblind_shapes"
-      }
+      "1": { "name": "Black and white", "cssPref": "tnm_style_bw" },
+      "2": { "name": "Colour", "cssPref": "tnm_style_colour" }
     },
-    "default": 0
+    "default": 1
   }
-  */
 }

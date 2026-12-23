@@ -1,28 +1,14 @@
-{    
-    // Statistics for the table
-    "table": {},
-    
-    // Statistics for each player
+// Statistics. Ids from 10 upward. After changing this file: project page -> "Reload statistics configuration".
+{
+    "table": {
+        "piecesOnBoard": { "id": 10, "name": "Shapes on the table", "type": "int" }
+    },
     "player": {
-      /* 
-      EXAMPLE:
-
-      "turns_number": {
-        "id": 10,
-        "name": "Number of turns",
-        "type": "int"
-      },
-      "player_teststat1": {
-        "id": 11,
-        "name": "player test stat 1",
-        "type": "int"
-      },
-      "player_teststat2": {
-        "id": 12,
-        "name": "player test stat 2",
-        "type": "float"
-      }
-      */
-
+        "piecesPlaced": { "id": 11, "name": "Shapes placed", "type": "int" },
+        "goalsExact": { "id": 12, "name": "Goals completed exactly", "type": "int" },
+        "goalsOutline": { "id": 13, "name": "Goals completed as an outline", "type": "int" },
+        "goalsMirror": { "id": 14, "name": "Goals completed as a mirror image", "type": "int" },
+        "pointsPerShape": { "id": 15, "name": "Points per shape placed", "type": "float" },
+        "shapesDiscarded": { "id": 16, "name": "Shapes discarded (no legal placement)", "type": "int" }
     }
 }

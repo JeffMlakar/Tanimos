@@ -1,43 +1,31 @@
 <?php
-
+/**
+ * NextPlayer: pass the turn. A player whose cache is not full takes a shape (this is how the
+ * setup rounds work: everyone takes in turn until all have 3); otherwise they play a shape.
+ */
 declare(strict_types=1);
 
 namespace Bga\Games\Tanimos\States;
 
 use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
 use Bga\Games\Tanimos\Game;
 
-class NextPlayer extends \Bga\GameFramework\States\GameState
+class NextPlayer extends GameState
 {
-
-    function __construct(
-        protected Game $game,
-    ) {
-        parent::__construct($game,
-            id: 90,
-            type: StateType::GAME,
-            updateGameProgression: true,
-        );
+    function __construct(protected Game $game)
+    {
+        parent::__construct($game, id: 30, type: StateType::GAME, updateGameProgression: true);
     }
 
-    /**
-     * Game state action, example content.
-     *
-     * The onEnteringState method of state `nextPlayer` is called everytime the current game state is set to `nextPlayer`.
-     */
-    function onEnteringState(int $activePlayerId) {
-
-        // Give some extra time to the active player when he completed an action
+    function onEnteringState(int $activePlayerId)
+    {
         $this->game->giveExtraTime($activePlayerId);
-        
-        $this->game->activeNextPlayer();
-
-        // Go to another gamestate
-        $gameEnd = false; // Here, we would detect if the game is over to make the appropriate transition
-        if ($gameEnd) {
-            return EndScore::class;
-        } else {
-            return PlayerTurn::class;
+        $nextId = (int) $this->game->activeNextPlayer();
+        $nextNo = (int) $this->game->getPlayerNoById($nextId);
+        if (count($this->game->getPieces('cache', $nextNo)) < Game::CACHE_SIZE) {
+            return DraftPiece::class;
         }
+        return PlacePiece::class;
     }
 }

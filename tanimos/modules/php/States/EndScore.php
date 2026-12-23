@@ -1,34 +1,26 @@
 <?php
-
+/**
+ * EndScore: a player reached the points needed to win. The others are ranked by points;
+ * ties are broken by the number of goal cards completed (playerScoreAux).
+ */
 declare(strict_types=1);
 
 namespace Bga\Games\Tanimos\States;
 
+use Bga\GameFramework\GameResult\GameResult;
 use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
 use Bga\Games\Tanimos\Game;
 
-const ST_END_GAME = 99;
-
-class EndScore extends \Bga\GameFramework\States\GameState
+class EndScore extends GameState
 {
-
-    function __construct(
-        protected Game $game,
-    ) {
-        parent::__construct($game,
-            id: 98,
-            type: StateType::GAME,
-        );
+    function __construct(protected Game $game)
+    {
+        parent::__construct($game, id: 98, type: StateType::GAME, updateGameProgression: true);
     }
 
-    /**
-     * Game state action, example content.
-     *
-     * The onEnteringState method of state `EndScore` is called just before the end of the game.
-     */
-    public function onEnteringState() {
-        // Here, we would compute scores if they are not updated live, and compute average statistics
-
-        return ST_END_GAME;
+    public function onEnteringState()
+    {
+        return GameResult::individualRanking();
     }
 }

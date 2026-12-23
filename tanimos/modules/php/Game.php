@@ -2,207 +2,342 @@
 /**
  *------
  * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * Tanimos implementation : © <Your name here> <Your email address here>
+ * Tanimos implementation : © Jeff Mlakar
  *
  * This code has been produced on the BGA studio platform for use on http://boardgamearena.com.
  * See http://en.boardgamearena.com/#!doc/Studio for more information.
  * -----
  *
- * Game.php
+ * Game.php: setup, what each viewer sees, and the data helpers used by the state classes.
  *
- * This is the main file for your game logic.
- *
- * In this PHP file, you are going to defines the rules of the game.
+ * Conventions
+ * - Players are identified by their NUMBER (seat 1..N) everywhere in this game's own data.
+ * - A "piece" is a tangram shape: S small triangle, M medium triangle, L large triangle,
+ *   Q square, P parallelogram. Positions are exact (see Geo/Geo.php).
+ * - Everything is public information except the order of the goal deck.
  */
 declare(strict_types=1);
 
 namespace Bga\Games\Tanimos;
 
-use Bga\Games\Tanimos\States\PlayerTurn;
-use Bga\GameFramework\Components\Counters\PlayerCounter;
+use Bga\GameFramework\Actions\Debug;
+use Bga\Games\Tanimos\Geo\Board;
+use Bga\Games\Tanimos\Geo\Geo;
+use Bga\Games\Tanimos\Material\Goals;
+use Bga\Games\Tanimos\States\DraftPiece;
 
 class Game extends \Bga\GameFramework\Table
 {
-    public static array $CARD_TYPES;
+    public const OPTION_TARGET = 100;
+    public const OPTION_SUPPLY = 101;
+    public const SUPPLY_CHOOSE = 1;
+    public const SUPPLY_RANDOM = 2;
 
-    public PlayerCounter $playerEnergy;
+    public const CACHE_SIZE = 3;
+    public const OFFER_SIZE = 3;
+    public const GOALS_PER_PLAYER = 3;
+    /** The three shapes on offer at the start of the game. */
+    public const INITIAL_OFFER = ['L', 'Q', 'P'];
+    /** Random replacement: relative frequency of each shape (the proportions of one tangram set). */
+    public const RANDOM_WEIGHTS = ['S' => 2, 'M' => 1, 'L' => 2, 'Q' => 1, 'P' => 1];
+    /** Placements further than this from the first shape are refused (keeps numbers sane). */
+    public const MAX_COORD = 400;
 
-    /**
-     * Your global variables labels:
-     *
-     * Here, you can assign labels to global variables you are using for this game. You can use any number of global
-     * variables with IDs between 10 and 99. If you want to store any type instead of int, use $this->globals instead.
-     *
-     * NOTE: afterward, you can get/set the global variables with `getGameStateValue`, `setGameStateInitialValue` or
-     * `setGameStateValue` functions.
-     */
+    public array $pieceNames;
+    public array $kindNames;
+
     public function __construct()
     {
         parent::__construct();
 
-        $this->playerEnergy = $this->bga->counterFactory->createPlayerCounter('energy');
+        $this->bga->playerScore->setUseNo(true);
+        $this->bga->playerScoreAux->setUseNo(true);
+        $this->bga->playerStats->setUseNo(true);
+        $this->bga->notify->setUseNo(true);
 
-        self::$CARD_TYPES = [
-            1 => [
-                "card_name" => clienttranslate('Troll'), // ...
-            ],
-            2 => [
-                "card_name" => clienttranslate('Goblin'), // ...
-            ],
-            // ...
+        $this->pieceNames = [
+            'S' => clienttranslate('small triangle'),
+            'M' => clienttranslate('medium triangle'),
+            'L' => clienttranslate('large triangle'),
+            'Q' => clienttranslate('square'),
+            'P' => clienttranslate('parallelogram'),
+        ];
+        $this->kindNames = [
+            'exact' => clienttranslate('exact'),
+            'outline' => clienttranslate('outline'),
+            'mirror' => clienttranslate('mirror'),
         ];
 
-        /* example of notification decorator.
-        // automatically complete notification args when needed
-        $this->bga->notify->addDecorator(function(string $message, array $args) {
-            if (isset($args['player_id']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
-                $args['player_name'] = $this->getPlayerNameById($args['player_id']);
+        // Fill in the usual placeholders of log messages.
+        $this->bga->notify->addDecorator(function (string $message, array $args) {
+            if (isset($args['playerNo']) && !isset($args['player_name']) && str_contains($message, '${player_name}')) {
+                $args['player_name'] = $this->getPlayerNameByNo($args['playerNo']);
             }
-        
-            if (isset($args['card_id']) && !isset($args['card_name']) && str_contains($message, '${card_name}')) {
-                $args['card_name'] = self::$CARD_TYPES[$args['card_id']]['card_name'];
-                $args['i18n'][] = ['card_name'];
+            foreach (['piece_name' => 'pieceType', 'new_piece_name' => 'newPieceType'] as $placeholder => $key) {
+                if (isset($args[$key]) && !isset($args[$placeholder]) && str_contains($message, '${' . $placeholder . '}')) {
+                    $args[$placeholder] = $this->pieceNames[$args[$key]];
+                    $args['i18n'][] = $placeholder;
+                }
             }
-            
+            if (isset($args['kind']) && !isset($args['kind_name']) && str_contains($message, '${kind_name}')) {
+                $args['kind_name'] = $this->kindNames[$args['kind']];
+                $args['i18n'][] = 'kind_name';
+            }
             return $args;
-        });*/
+        });
     }
 
-    /**
-     * Compute and return the current game progression.
-     *
-     * The number returned must be an integer between 0 and 100.
-     *
-     * This method is called each time we are in a game state with the "updateGameProgression" property set to true.
-     *
-     * @return int
-     */
+    // ---- options ---------------------------------------------------------------------------
+
+    public function targetScore(): int
+    {
+        $v = (int) ($this->bga->tableOptions->get(self::OPTION_TARGET) ?? 15);
+        return in_array($v, [10, 15, 20], true) ? $v : 15;
+    }
+
+    public function supplyMode(): int
+    {
+        return (int) ($this->bga->tableOptions->get(self::OPTION_SUPPLY) ?? self::SUPPLY_CHOOSE) === self::SUPPLY_RANDOM
+            ? self::SUPPLY_RANDOM : self::SUPPLY_CHOOSE;
+    }
+
+    // ---- players ---------------------------------------------------------------------------
+
+    /** @return int[] player numbers in seat order */
+    public function playerNos(): array
+    {
+        $nos = array_map(fn ($p) => (int) $p['player_no'], $this->loadPlayersBasicInfos());
+        sort($nos);
+        return array_values($nos);
+    }
+
+    // ---- pieces ----------------------------------------------------------------------------
+
+    private static function pieceRow(array $r): array
+    {
+        return [
+            'id' => (int) $r['piece_id'],
+            't' => $r['piece_type'],
+            'loc' => $r['piece_location'],
+            'arg' => (int) $r['piece_arg'],
+            'ori' => (int) $r['piece_ori'],
+            'pos' => [(int) $r['piece_p0'], (int) $r['piece_p1'], (int) $r['piece_p2'], (int) $r['piece_p3']],
+            'player' => (int) $r['piece_player'],
+        ];
+    }
+
+    /** Pieces in a location, in a stable order. $arg null = any. */
+    public function getPieces(string $location, ?int $arg = null): array
+    {
+        $sql = 'SELECT * FROM `piece` WHERE `piece_location` = ?';
+        $params = [$location];
+        if ($arg !== null) {
+            $sql .= ' AND `piece_arg` = ?';
+            $params[] = $arg;
+        }
+        $rows = $this->bga->db->getObjectList($sql . ' ORDER BY `piece_arg`, `piece_id`', $params);
+        return array_map(fn ($r) => self::pieceRow($r), $rows);
+    }
+
+    public function getPiece(int $id): ?array
+    {
+        $r = $this->bga->db->getObject('SELECT * FROM `piece` WHERE `piece_id` = ?', [$id]);
+        return $r === null ? null : self::pieceRow($r);
+    }
+
+    public function createPiece(string $type, string $location, int $arg): array
+    {
+        $this->bga->db->execute('INSERT INTO `piece` (`piece_type`, `piece_location`, `piece_arg`) VALUES (?, ?, ?)', [$type, $location, $arg]);
+        return $this->getPiece($this->bga->db->getLastInsertId());
+    }
+
+    /** The table as a rules object. Board pieces carry their database id. */
+    public function loadBoard(): Board
+    {
+        $board = new Board();
+        foreach ($this->getPieces('board') as $p) {
+            $board->add(Geo::makePiece($p['t'], $p['ori'], $p['pos'], $p['id']));
+        }
+        return $board;
+    }
+
+    public function randomPieceType(): string
+    {
+        $total = array_sum(self::RANDOM_WEIGHTS);
+        $roll = bga_rand(1, $total);
+        foreach (self::RANDOM_WEIGHTS as $t => $w) {
+            $roll -= $w;
+            if ($roll <= 0) {
+                return $t;
+            }
+        }
+        return 'S';
+    }
+
+    // ---- goals -----------------------------------------------------------------------------
+
+    public static function goalDef(int $id): array
+    {
+        return Goals::CARDS[$id] + ['id' => $id];
+    }
+
+    /** @return int[] goal card numbers face up in front of a player, in a stable order */
+    public function goalsInHand(int $playerNo): array
+    {
+        return array_map('intval', $this->bga->db->getSingleValueList(
+            "SELECT `goal_id` FROM `goal` WHERE `goal_location` = 'hand' AND `goal_arg` = ? ORDER BY `goal_order`, `goal_id`",
+            [$playerNo]
+        ));
+    }
+
+    public function scoredGoals(?int $playerNo = null): array
+    {
+        $rows = $this->bga->db->getObjectList("SELECT * FROM `goal` WHERE `goal_location` = 'scored' ORDER BY `goal_order`");
+        $out = [];
+        foreach ($rows as $r) {
+            if ($playerNo === null || (int) $r['goal_arg'] === $playerNo) {
+                $out[] = ['id' => (int) $r['goal_id'], 'playerNo' => (int) $r['goal_arg'], 'kind' => $r['goal_kind'], 'points' => (int) $r['goal_points']];
+            }
+        }
+        return $out;
+    }
+
+    public function deckCount(): int
+    {
+        return (int) $this->bga->db->getValue("SELECT COUNT(*) FROM `goal` WHERE `goal_location` = 'deck'");
+    }
+
+    /** Give the top card of the deck to a player. Returns its number, or null when the deck is empty. */
+    public function drawGoal(int $playerNo): ?int
+    {
+        $id = $this->bga->db->getValue("SELECT `goal_id` FROM `goal` WHERE `goal_location` = 'deck' ORDER BY `goal_arg` LIMIT 1");
+        if ($id === null) {
+            return null;
+        }
+        // goal_order keeps the cards of a hand in the order they arrived
+        $next = (int) $this->bga->db->getValue('SELECT COALESCE(MAX(`goal_order`), 0) + 1 FROM `goal`');
+        $this->bga->db->execute("UPDATE `goal` SET `goal_location` = 'hand', `goal_arg` = ?, `goal_order` = ? WHERE `goal_id` = ?", [$playerNo, $next, (int) $id]);
+        return (int) $id;
+    }
+
+    // ---- framework callbacks ---------------------------------------------------------------
+
+    /** 0..100: the leader's share of the points needed to win. */
     public function getGameProgression()
     {
-        // TODO: compute and return the game progression
-
-        return 0;
+        return (int) min(100, round($this->bga->playerScore->getMax() * 100 / $this->targetScore()));
     }
 
-    /**
-     * Migrate database.
-     *
-     * You don't have to care about this until your game has been published on BGA. Once your game is on BGA, this
-     * method is called everytime the system detects a game running with your old database scheme. In this case, if you
-     * change your database scheme, you just have to apply the needed changes in order to update the game database and
-     * allow the game to continue to run with your new version.
-     *
-     * @param int $from_version
-     * @return void
-     */
     public function upgradeTableDb($from_version)
     {
-//       if ($from_version <= 1404301345)
-//       {
-//            // ! important ! Use `DBPREFIX_<table_name>` for all tables
-//
-//            $sql = "ALTER TABLE `DBPREFIX_xxxxxxx` ....";
-//            $this->applyDbUpgradeToAllDB( $sql );
-//       }
-//
-//       if ($from_version <= 1405061421)
-//       {
-//            // ! important ! Use `DBPREFIX_<table_name>` for all tables
-//
-//            $sql = "CREATE TABLE `DBPREFIX_xxxxxxx` ....";
-//            $this->applyDbUpgradeToAllDB( $sql );
-//       }
     }
 
-    /*
-     * Gather all information about current game situation (visible by the current player).
-     *
-     * The method is called each time the game interface is displayed to a player, i.e.:
-     *
-     * - when the game starts
-     * - when a player refreshes the game page (F5)
-     */
-    protected function getAllDatas(int $currentPlayerId): array
+    /** Everything is public, so every viewer (players and spectators) gets the same data. */
+    protected function getAllDatas(): array
     {
         $result = [];
-        // WARNING: We must only return information visible by the current player (using $currentPlayerId).
-
-        $result["players"] = array_map(
-            static fn (array $player): array => [
-                "id" => (int)$player["player_id"],
-                "no" => (int)$player["player_no"],
-            ],
-            $this->loadPlayersBasicInfos(),
-        );
-        $this->playerEnergy->fillResult($result);
-
-        // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
-
+        $scored = $this->scoredGoals();
+        $result['players'] = [];
+        foreach ($this->loadPlayersBasicInfos() as $player) {
+            $no = (int) $player['player_no'];
+            $result['players'][(int) $player['player_id']] = [
+                'id' => (int) $player['player_id'],
+                'no' => $no,
+                'goals' => $this->goalsInHand($no),
+                'cache' => $this->getPieces('cache', $no),
+                'scored' => array_values(array_filter($scored, fn ($g) => $g['playerNo'] === $no)),
+            ];
+        }
+        $result['board'] = $this->getPieces('board');
+        $result['offer'] = $this->getPieces('offer');
+        $result['deckCount'] = $this->deckCount();
+        $result['goalDefs'] = Goals::CARDS;
+        $result['target'] = $this->targetScore();
+        $result['supplyMode'] = $this->supplyMode();
         return $result;
     }
 
-    /**
-     * This method is called only once, when a new game is launched. In this method, you must setup the game
-     *  according to the game rules, so that the game is ready to be played.
-     */
     protected function setupNewGame($players, $options = [])
     {
-        $this->playerEnergy->initDb(array_keys($players), initialValue: 2);
-
-        // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
-        // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();
         $default_colors = $gameinfos['player_colors'];
-
         $query_values = [];
         foreach ($players as $player_id => $player) {
-            // Now you can access both $player_id and $player array
             $query_values[] = vsprintf("(%s, '%s', '%s')", [
                 $player_id,
                 array_shift($default_colors),
-                addslashes($player["player_name"]),
+                addslashes($player['player_name']),
             ]);
         }
-
-        // Create players based on generic information.
-        //
-        // NOTE: You can add extra field on player table in the database (see dbmodel.sql) and initialize
-        // additional fields directly here.
         static::DbQuery(
             sprintf(
-                "INSERT INTO `player` (`player_id`, `player_color`, `player_name`) VALUES %s",
-                implode(",", $query_values)
+                'INSERT INTO `player` (`player_id`, `player_color`, `player_name`) VALUES %s',
+                implode(',', $query_values)
             )
         );
-
-        $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
+        $this->reattributeColorsBasedOnPreferences($players, $gameinfos['player_colors']);
         $this->reloadPlayersBasicInfos();
 
-        // Init global values with their initial values.
+        $this->bga->tableStats->init(['piecesOnBoard'], 0);
+        $this->bga->playerStats->init(['piecesPlaced', 'goalsExact', 'goalsOutline', 'goalsMirror', 'pointsPerShape', 'shapesDiscarded'], 0);
 
-        // Init game statistics.
-        //
-        // NOTE: statistics used in this file must be defined in your `stats.inc.php` file.
+        // Goal deck: shuffle, then 3 cards face up for each player.
+        $ids = array_keys(Goals::CARDS);
+        shuffle($ids);
+        foreach ($ids as $i => $id) {
+            $this->bga->db->execute("INSERT INTO `goal` (`goal_id`, `goal_location`, `goal_arg`) VALUES (?, 'deck', ?)", [$id, $i + 1]);
+        }
+        foreach ($this->playerNos() as $no) {
+            for ($i = 0; $i < self::GOALS_PER_PLAYER; $i++) {
+                $this->drawGoal($no);
+            }
+        }
 
-        // Dummy content.
-        // $this->tableStats->init('table_teststat1', 0);
-        // $this->playerStats->init('player_teststat1', 0);
+        // The three shapes to choose from.
+        foreach (self::INITIAL_OFFER as $i => $t) {
+            $this->createPiece($t, 'offer', $i + 1);
+        }
 
-        // TODO: Setup the initial game situation here.
-
-        // Activate first player once everything has been initialized and ready.
+        // Players take shapes in turn until everyone has 3; then the first player plays the first shape.
         $this->activeNextPlayer();
-
-        return PlayerTurn::class;
+        return DraftPiece::class;
     }
 
-    /*
-    Example of a debug function that moves a card of the given type into a player's hand. This assumes $this->cards is an ItemManager.
-    public function debug_setCardInHand(int $cardType, int $playerId) {
-        $card = $this->cards->getItemsByFieldName('type', $cardType, limit: 1)->first();
-        if ($card !== null) {
-            $this->cards->moveItem($card, ['hand', $playerId]);
+    // ---- debug (Studio only) -----------------------------------------------------------------
+
+    #[Debug(reload: true)]
+    public function debug_setScore(int $playerNo, int $score)
+    {
+        $this->bga->playerScore->set($playerNo, $score);
+    }
+
+    /** Replace one of a player's goal cards by a given card (taken from wherever it is). */
+    #[Debug(reload: true)]
+    public function debug_giveGoal(int $playerNo, int $goalId)
+    {
+        $hand = $this->goalsInHand($playerNo);
+        if ($hand) {
+            $this->bga->db->execute("UPDATE `goal` SET `goal_location` = 'deck', `goal_arg` = 999 WHERE `goal_id` = ?", [$hand[0]]);
+        }
+        $this->bga->db->execute("UPDATE `goal` SET `goal_location` = 'hand', `goal_arg` = ?, `goal_kind` = NULL, `goal_points` = 0 WHERE `goal_id` = ?", [$playerNo, $goalId]);
+    }
+
+    /** Change the type of every shape in a player's cache. */
+    #[Debug(reload: true)]
+    public function debug_setCache(int $playerNo, string $types)
+    {
+        $pieces = $this->getPieces('cache', $playerNo);
+        foreach (str_split(strtoupper($types)) as $i => $t) {
+            if (isset($pieces[$i]) && isset(Geo::DEFS[$t])) {
+                $this->bga->db->execute('UPDATE `piece` SET `piece_type` = ? WHERE `piece_id` = ?', [$t, $pieces[$i]['id']]);
+            }
         }
     }
-    */
+
+    /** Empty the goal deck, to test what happens when no replacement card is left. */
+    #[Debug(reload: true)]
+    public function debug_emptyDeck()
+    {
+        $this->bga->db->execute("UPDATE `goal` SET `goal_location` = 'removed' WHERE `goal_location` = 'deck'");
+    }
 }
