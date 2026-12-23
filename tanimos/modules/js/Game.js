@@ -522,13 +522,20 @@ export class Game {
     // Notifications (the method name is "notif_" + the name sent by the server)
     // =========================================================================================
 
+    /** Time for an animation to be seen; nothing when a replay is fast-forwarding. */
+    pause(ms) {
+        const ui = this.bga.gameui;
+        if (typeof ui.bgaAnimationsActive === 'function' && !ui.bgaAnimationsActive()) return Promise.resolve();
+        return ui.wait(ms);
+    }
+
     async notif_piecePlaced(args) {
         const el = document.getElementById(`tnm-pc-${args.piece.id}`);
         if (el) el.remove();
         const shape = this.addBoardPiece(args.piece, true);
         this.view.markLast(shape.id);
         this.view.ensureVisible(shape);
-        await this.bga.gameui.wait(450);
+        await this.pause(450);
     }
 
     async notif_goalCompleted(args) {
@@ -536,7 +543,7 @@ export class Game {
         this.view.celebrate(args.pieceIds, `+${args.points}`);
         const card = document.getElementById(`tnm-goal-${args.goalId}`);
         if (card) card.classList.add('tnm-card-won');
-        await this.bga.gameui.wait(1500);
+        await this.pause(1500);
         if (card) { this.bga.gameui.removeTooltip(card.id); card.remove(); }
         this.scoredEl(playerId).appendChild(this.scoredGoalEl({ id: args.goalId, kind: args.kind, points: args.points }));
         if (args.newGoal) {
@@ -549,7 +556,7 @@ export class Game {
         this.bga.playerPanels.getScoreCounter(playerId).toValue(args.score);
         this.track.setScore(args.playerNo, args.score);
         this.updatePanel(playerId);
-        await this.bga.gameui.wait(500);
+        await this.pause(500);
     }
 
     async notif_pieceDrafted(args) {
@@ -565,12 +572,12 @@ export class Game {
         fresh.classList.add('tnm-pc-new');
         this.offerSlot(args.slot).appendChild(fresh);
         setTimeout(() => fresh.classList.remove('tnm-pc-new'), 900);
-        await this.bga.gameui.wait(400);
+        await this.pause(400);
     }
 
     async notif_pieceDiscarded(args) {
         const el = document.getElementById(`tnm-pc-${args.pieceId}`);
         if (el) el.remove();
-        await this.bga.gameui.wait(300);
+        await this.pause(300);
     }
 }

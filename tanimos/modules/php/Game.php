@@ -341,4 +341,22 @@ class Game extends \Bga\GameFramework\Table
     {
         $this->bga->db->execute("UPDATE `goal` SET `goal_location` = 'removed' WHERE `goal_location` = 'deck'");
     }
+
+    /**
+     * Make a player stuck: the table becomes two medium triangles forming a square whose sides
+     * are all sqrt(2) long with no dot in the middle, and the player's cache becomes 3 squares.
+     * A square only has sides of 1, so none can be placed and the player must discard.
+     */
+    #[Debug(reload: true)]
+    public function debug_stuck(int $playerNo)
+    {
+        $this->bga->db->execute("DELETE FROM `piece` WHERE `piece_location` = 'board'");
+        foreach ([[0, [0, 0, 0, 0]], [4, [2, 0, 0, 0]]] as $i => [$ori, $pos]) {
+            $this->bga->db->execute(
+                "INSERT INTO `piece` (`piece_type`, `piece_location`, `piece_arg`, `piece_ori`, `piece_p0`, `piece_p1`, `piece_p2`, `piece_p3`, `piece_player`) VALUES ('M', 'board', ?, ?, ?, ?, ?, ?, ?)",
+                [$i + 1, $ori, $pos[0], $pos[1], $pos[2], $pos[3], $playerNo]
+            );
+        }
+        $this->debug_setCache($playerNo, str_repeat('Q', self::CACHE_SIZE));
+    }
 }

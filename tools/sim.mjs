@@ -31,7 +31,7 @@ export function playGame({ nPlayers = 2, mode = 'choose', target = 15, seed = 1,
     const board = new G.Board();
     const deck = shuffle(GOALS.slice(), rnd);
     const players = [];
-    for (let i = 0; i < nPlayers; i++) players.push({ seat: i, goals: [], held: {}, cache: [], score: 0, done: [], placed: 0, discards: 0, wantHits: 0, drafts: 0 });
+    for (let i = 0; i < nPlayers; i++) players.push({ seat: i, goals: [], held: {}, cache: [], score: 0, done: [], placed: 0, discards: 0, wantHits: 0, topHits: 0, drafts: 0 });
     for (const p of players) for (let k = 0; k < 3; k++) { const g = deck.shift(); p.goals.push(g); p.held[g.id] = 0; }
     const offer = [{ slot: 1, t: 'L' }, { slot: 2, t: 'Q' }, { slot: 3, t: 'P' }];
     let bag = [];
@@ -61,7 +61,7 @@ export function playGame({ nPlayers = 2, mode = 'choose', target = 15, seed = 1,
             else slotObj.t = weighted(rnd);               // random, blind
         }
         p.cache.push(got);
-        if (counted) { p.drafts++; if (!need.length || need.includes(got)) p.wantHits++; }
+        if (counted) { p.drafts++; if (!need.length || need.includes(got)) p.wantHits++; if (!need.length || need[0] === got) p.topHits++; }
     };
 
     for (let r = 0; r < 3; r++) for (const p of players) draft(p, false);
@@ -96,7 +96,7 @@ export function playGame({ nPlayers = 2, mode = 'choose', target = 15, seed = 1,
         winner: winner ? winner.seat : -1, turns: turn, pieces: board.pieces.length, deckLeft: deck.length,
         scores: players.map((p) => p.score), goalsDone: players.map((p) => p.done.length),
         discards: players.reduce((a, p) => a + p.discards, 0),
-        wantHits: players.reduce((a, p) => a + p.wantHits, 0), drafts: players.reduce((a, p) => a + p.drafts, 0),
+        wantHits: players.reduce((a, p) => a + p.wantHits, 0), topHits: players.reduce((a, p) => a + p.topHits, 0), drafts: players.reduce((a, p) => a + p.drafts, 0),
         goalLog,
         unfinished: players.flatMap((p) => p.goals.map((g) => ({ id: g.id, held: p.held[g.id] }))),
     };
@@ -117,7 +117,7 @@ function main() {
     for (const g of GOALS) perGoal[g.id] = { id: g.id, done: 0, exact: 0, outline: 0, mirror: 0, points: 0, held: 0, stuck: 0, stuckHeld: 0 };
 
     console.log(`Tanimos simulation: ${games} games per row, first to ${target}\n`);
-    console.log('players mode      turns/player  pieces  spread  2nd-best  got-wanted  discards  goals/winner  seat win %');
+    console.log('players mode      turns/player  pieces  spread  2nd-best  got-wanted  got-1st-choice  discards  goals/winner  seat win %');
     for (const n of playerCounts) for (const mode of modes) {
         const rs = [];
         for (let s = 1; s <= games; s++) rs.push(playGame({ nPlayers: n, mode, target, seed: s * 7919 + n * 131 + mode.length }));
@@ -129,10 +129,11 @@ function main() {
             spread: mean(fin.map((r) => Math.max(...r.scores) - mean(r.scores.filter((_, i) => i !== r.winner)))),
             second: mean(fin.map((r) => r.scores.filter((_, i) => i !== r.winner).sort((a, b) => b - a)[0])),
             gotWanted: rs.reduce((a, r) => a + r.wantHits, 0) / Math.max(1, rs.reduce((a, r) => a + r.drafts, 0)),
+            gotTop: rs.reduce((a, r) => a + r.topHits, 0) / Math.max(1, rs.reduce((a, r) => a + r.drafts, 0)),
             discards: mean(rs.map((r) => r.discards)), goalsWinner: mean(fin.map((r) => r.goalsDone[r.winner])), seatWins,
         };
         out.configs.push(row);
-        console.log(`${String(n).padEnd(7)} ${mode.padEnd(9)} ${f1(row.turnsPerPlayer).padStart(12)} ${f1(row.pieces).padStart(7)} ${f1(row.spread).padStart(7)} ${f1(row.second).padStart(9)} ${pct(row.gotWanted).padStart(11)} ${f2(row.discards).padStart(9)} ${f1(row.goalsWinner).padStart(13)}  ${seatWins.map(pct).join(' ')}${fin.length < rs.length ? `  (unfinished ${rs.length - fin.length})` : ''}`);
+        console.log(`${String(n).padEnd(7)} ${mode.padEnd(9)} ${f1(row.turnsPerPlayer).padStart(12)} ${f1(row.pieces).padStart(7)} ${f1(row.spread).padStart(7)} ${f1(row.second).padStart(9)} ${pct(row.gotWanted).padStart(11)} ${pct(row.gotTop).padStart(15)} ${f2(row.discards).padStart(9)} ${f1(row.goalsWinner).padStart(13)}  ${seatWins.map(pct).join(' ')}${fin.length < rs.length ? `  (unfinished ${rs.length - fin.length})` : ''}`);
         if (mode === modes[0]) for (const r of rs) {
             for (const e of r.goalLog) { const g = perGoal[e.id]; g.done++; g[e.kind]++; g.points += e.points; g.held += e.held; }
             for (const e of r.unfinished) if (e.held >= 4) { perGoal[e.id].stuck++; perGoal[e.id].stuckHeld += e.held; }
