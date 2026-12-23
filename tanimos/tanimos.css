@@ -190,11 +190,15 @@
 }
 .tnm-style-colour .tnm-style-btn span { background: linear-gradient(90deg, #111 50%, #fff 50%); }
 
-/* ---------- buttons to turn one's own goal cards ---------- */
-.tnm-card-rot { position: absolute; right: 5px; top: 36px; display: flex; gap: 2px; }
+/* ---------- goal cards in hand: the whole card turns in its place; own cards have buttons below ---------- */
+.tnm-goal-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 0 0 auto; }
+.tnm-goal-slot .tnm-card { transition: rotate .3s ease, margin .3s ease; }
+/* room for the turned card (132 x 100): on a diagonal it needs 164 x 164, upright 100 x 132 */
+.tnm-goal-slot .tnm-card[data-rot="1"], .tnm-goal-slot .tnm-card[data-rot="3"] { margin: 32px 16px; }
+.tnm-goal-slot .tnm-card[data-rot="2"] { margin: 16px -16px; }
+.tnm-card-rot { display: flex; gap: 6px; }
 .tnm-card-rot button {
-    width: 19px; height: 19px; border-radius: 50%; border: 1px solid #555; background: #f4efe4; color: #222;
-    font-size: 12px; line-height: 1; padding: 0; cursor: pointer;
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid #555; background: #fff; color: #222;
+    font-size: 15px; line-height: 1; padding: 0; cursor: pointer;
 }
 .tnm-card-rot button:hover { background: #ffe9b0; border-color: #111; }
-.tnm-card-big .tnm-card-rot { display: none; }

@@ -130,10 +130,12 @@ The target can be changed before the game: 10 points for a short game, 20 for a 
   there: on the nearest legal spot (green outline), or with a red dashed outline if it does not
   fit there. Buttons then appear next to the shape: ↺ ↻ turn it, ⇄ flips the parallelogram,
   ✓ confirms, ✕ cancels. Turning skips the orientations in which the shape cannot be placed
-  anywhere on the table. Click another place to move the shape.
+  anywhere on the table. To move the shape afterwards (it keeps the way you turned it): drag it,
+  or click another place, or click the shape itself to pick it up and let it follow the pointer.
   The same is in the status bar and on the keyboard: **R** / **Shift+R**, **F**, **Enter**, **Esc**.
-- Turn your own goal cards with the ↺ ↻ buttons on each card, to compare them with the table.
-  The other players see your cards as you have turned them. It changes nothing in the game.
+- Turn your own goal cards with the ↺ ↻ buttons under each card: the whole card turns, as it
+  would on a real table. The other players see your cards as you have turned them. It changes
+  nothing in the game. Hover a card to see it upright.
 - When your placement would complete one of your cards, the status bar says so before you confirm.
 - Drag the table to move it; zoom with the mouse wheel, a pinch, or the + − buttons; turn the whole
   table in steps of 45° with the two round arrows; the last button shows everything.

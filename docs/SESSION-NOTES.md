@@ -51,7 +51,8 @@ narrow (phone-width) iframe renders, scaled by BGA.
 
 - Buttons next to the shape being placed (turn, flip, confirm, cancel), shown once it has been
   set down, also where it does not fit. Turning skips orientations with no legal spot anywhere.
-- Players turn their own goal cards; everyone sees it (`actRotateGoal`, allowed out of turn,
+- A shape that was set down can still be moved: drag it, click elsewhere, or click it to pick it up.
+- Players turn their own goal cards (the whole card turns); everyone sees it (`actRotateGoal`, allowed out of turn,
   stored in the `goalRot` global, notification `goalRotated`).
 - A button on the table switches between colour and black and white.
 - Played on table 1020316 (2 players): card turned out of turn and seen from the other seat

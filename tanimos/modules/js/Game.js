@@ -159,6 +159,10 @@ export class Game {
             onHover: (w) => this.onBoardHover(w),
             wheelZooms: () => this.bga.userPreferences.get(PREF_WHEEL) != 2,
             onViewChange: () => this.placePieceControls(),
+            hitGhost: (w) => this.hitGhost(w),
+            onGhostDrag: (w, from) => this.onGhostDrag(w, from),
+            onGhostDrop: (w, from) => { if (!this.sel) return; this.onGhostDrag(w, from); this.dropAt(this.sel.target); },
+            onGhostClick: (w) => this.pickUp(w),
         });
         // the controls around the shape being placed
         this.pieceControls = document.getElementById('tnm-piece-controls');
@@ -199,7 +203,7 @@ export class Game {
         // one listener for every shape outside the table
         this.root.addEventListener('click', (e) => {
             const turn = e.target.closest('.tnm-card-rot button');
-            if (turn) { this.turnGoal(Number(turn.closest('.tnm-card').dataset.goal), Number(turn.dataset.dir)); return; }
+            if (turn) { this.turnGoal(Number(turn.closest('.tnm-goal-slot').dataset.goal), Number(turn.dataset.dir)); return; }
             const pc = e.target.closest('.tnm-pc');
             if (pc && this.root.contains(pc)) this.onPieceClick(pc);
         });
@@ -241,34 +245,62 @@ export class Game {
     /** A goal card in a player's hand; the viewer's own cards get buttons to turn them. */
     goalEl(goalId, playerId = null) {
         const goal = this.goals[goalId];
-        const el = Rn.goalCard(goal, this.cardLabels, { rot: this.goalRot[goalId] || 0 });
-        el.id = `tnm-goal-${goalId}`;
+        const card = Rn.goalCard(goal, this.cardLabels);
+        card.id = `tnm-goal-${goalId}`;
+        // the card lies in a place of its own, in which the whole card turns like a card on a table
+        const el = document.createElement('div');
+        el.className = 'tnm-goal-slot';
+        el.dataset.goal = goalId;
+        el.appendChild(card);
         if (playerId !== null && this.myId !== null && Number(playerId) === Number(this.myId)) {
             el.insertAdjacentHTML('beforeend', `<div class="tnm-card-rot">
                 <button type="button" data-dir="-1" title="${_('Turn this card to the left')}">&#x21BA;</button>
                 <button type="button" data-dir="1" title="${_('Turn this card to the right')}">&#x21BB;</button></div>`);
         }
-        this.bga.gameui.addTooltipHtml(el.id, this.goalTooltip(goal));
+        this.showGoalRot(card, this.goalRot[goalId] || 0, 0);
+        this.bga.gameui.addTooltipHtml(card.id, this.goalTooltip(goal));
         return el;
+    }
+    /** Turn the card element; `from` is its previous step, so that it turns the short way round. */
+    showGoalRot(card, rot, from) {
+        const turns = Number(card.dataset.turns || 0) + ((((rot - from) % 8) + 12) % 8) - 4;
+        card.dataset.turns = turns;
+        card.dataset.rot = rot % 4;
+        card.style.rotate = `${45 * turns}deg`;
     }
 
     /** Turn one of my goal cards: shown at once, and sent to the server so that everyone sees it. */
     turnGoal(goalId, dir) {
         const rot = ((((this.goalRot[goalId] || 0) + dir) % 8) + 8) % 8;
         this.setGoalRot(goalId, rot);
-        this.bga.actions.performAction('actRotateGoal', { goalId, rot }, { checkAction: false, checkPossibleActions: false, lock: false });
+        // quick clicks: one request at a time, and only the latest position of each card is sent
+        this.rotWant = this.rotWant || {};
+        this.rotWant[goalId] = rot;
+        if (!this.rotBusy) this.sendGoalRots();
+    }
+    async sendGoalRots() {
+        this.rotBusy = true;
+        try {
+            for (let ids = Object.keys(this.rotWant); ids.length; ids = Object.keys(this.rotWant)) {
+                const goalId = Number(ids[0]), rot = this.rotWant[goalId];
+                delete this.rotWant[goalId];
+                await this.bga.actions.performAction('actRotateGoal', { goalId, rot }, { checkAction: false, checkPossibleActions: false, lock: false });
+            }
+        } catch (e) {
+            this.rotWant = {};   // e.g. the card was just scored: nothing to turn any more
+        }
+        this.rotBusy = false;
     }
     setGoalRot(goalId, rot) {
-        if ((this.goalRot[goalId] || 0) === rot) return;
+        const from = this.goalRot[goalId] || 0;
+        if (from === rot) return;
         this.goalRot[goalId] = rot;
         const el = document.getElementById(`tnm-goal-${goalId}`);
-        if (!el || el.classList.contains('tnm-card-small')) return;
-        el.querySelector('.tnm-card-shape').replaceWith(Rn.goalShapeSvg(this.goals[goalId], rot));
-        this.bga.gameui.addTooltipHtml(el.id, this.goalTooltip(this.goals[goalId]));
+        if (el && !el.classList.contains('tnm-card-small')) this.showGoalRot(el, rot, from);
     }
 
     goalTooltip(goal, scored = null) {
-        const big = Rn.goalCard(goal, this.cardLabels, { rot: scored ? 0 : this.goalRot[goal.id] || 0 });
+        const big = Rn.goalCard(goal, this.cardLabels);
         big.classList.add('tnm-card-big');
         const wrap = document.createElement('div');
         wrap.className = 'tnm-tooltip';
@@ -414,7 +446,7 @@ export class Game {
                     const hint = this.sel.locked ? this.goalHint() : null;
                     if (hint) sb.setTitle(_('Place the ${shape} here? It completes a goal card: +${points}'), { shape: this.pieceNames[this.sel.t], points: hint });
                     else if (this.sel.locked) sb.setTitle(_('Place the ${shape} here?'), { shape: this.pieceNames[this.sel.t] });
-                    else if (this.sel.dropped) sb.setTitle(_('The ${shape} does not fit there: turn it, or click another place'), { shape: this.pieceNames[this.sel.t] });
+                    else if (this.sel.dropped) sb.setTitle(_('The ${shape} does not fit there: turn it, drag it, or click another place'), { shape: this.pieceNames[this.sel.t] });
                     else sb.setTitle(_('${you} must put the ${shape} against a shape on the table: click where it should go'), { shape: this.pieceNames[this.sel.t] });
                     sb.addActionButton('&#x21BA;', () => this.rotateSelection(-1), { color: 'secondary', title: _('Turn left (key: Shift+R)') });
                     sb.addActionButton('&#x21BB;', () => this.rotateSelection(1), { color: 'secondary', title: _('Turn right (key: R)') });
@@ -537,8 +569,42 @@ export class Game {
         return this.oriCache.list;
     }
 
+    /** Is this point of the table on the shape that was set down? (Then a press there moves the shape.) */
+    hitGhost(w) {
+        const s = this.sel, pts = this.ghostPts;
+        if (this.mode !== 'place' || !s || !s.dropped || !pts || this.board.isEmpty()) return false;
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const [xi, yi] = pts[i], [xj, yj] = pts[j];
+            if ((yi > w.y) !== (yj > w.y) && w.x < ((xj - xi) * (w.y - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+        return inside;
+    }
+    /** Dragging the shape that was set down: it follows the pointer, held where it was grabbed. */
+    onGhostDrag(w, from) {
+        const s = this.sel;
+        if (!s) return;
+        if (!this.grab) {
+            const c = s.locked && s.pending ? { x: s.pending.cx, y: s.pending.cy } : s.anchor;
+            this.grab = { dx: c.x - from.x, dy: c.y - from.y };
+            s.dropped = false; s.locked = false;
+            this.refreshStatus();
+        }
+        s.target = { x: w.x + this.grab.dx, y: w.y + this.grab.dy };
+        this.updateGhost();
+    }
+    /** A click on the shape that was set down picks it up again: it follows the pointer until the next click. */
+    pickUp(w) {
+        const s = this.sel;
+        if (!s) return;
+        s.dropped = false; s.locked = false; s.target = w;
+        this.updateGhost();
+        this.refreshStatus();
+    }
+
     onBoardHover(w) {
-        // once set down, the shape stays where it is until the player clicks elsewhere
+        this.view.svg.style.cursor = this.hitGhost(w) ? 'move' : '';
+        // once set down, the shape stays where it is until it is dragged, picked up or set down elsewhere
         if (this.mode !== 'place' || !this.sel || this.sel.dropped) return;
         this.sel.target = w;
         this.updateGhost();
@@ -551,7 +617,12 @@ export class Game {
             return;
         }
         if (this.board.isEmpty()) return;   // the first shape of the game stays in the middle
-        // set the shape down here, whether it fits or not: the controls appear around it
+        this.dropAt(w);
+    }
+
+    /** Set the shape down at a point of the table, whether it fits or not: the controls appear around it. */
+    dropAt(w) {
+        this.grab = null;
         const snap = this.findSnap(w);
         this.sel.target = w;
         this.sel.anchor = w;
@@ -749,6 +820,8 @@ export class Game {
     }
 
     async notif_goalRotated(args) {
+        // my own cards already show what I did (and may be ahead of this message)
+        if (this.myId !== null && this.playerIdOfNo(args.playerNo) === Number(this.myId)) return;
         this.setGoalRot(Number(args.goalId), Number(args.rot));
     }
 
@@ -758,7 +831,7 @@ export class Game {
         const card = document.getElementById(`tnm-goal-${args.goalId}`);
         if (card) card.classList.add('tnm-card-won');
         await this.pause(1500);
-        if (card) { this.bga.gameui.removeTooltip(card.id); card.remove(); }
+        if (card) { this.bga.gameui.removeTooltip(card.id); (card.closest('.tnm-goal-slot') || card).remove(); }
         this.scoredEl(playerId).appendChild(this.scoredGoalEl({ id: args.goalId, kind: args.kind, points: args.points }));
         if (args.newGoal) {
             const fresh = this.goalEl(args.newGoal, playerId);

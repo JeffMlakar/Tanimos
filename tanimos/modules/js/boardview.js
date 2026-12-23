@@ -181,7 +181,9 @@ export class BoardView {
             if (e.button !== undefined && e.button > 1) return;
             ptrs.set(e.pointerId, e);
             if (ptrs.size === 1) {
-                drag = { id: e.pointerId, x: e.clientX, y: e.clientY, world: this.worldFromEvent(e), moved: false };
+                const world = this.worldFromEvent(e);
+                // a press on the shape being placed moves that shape instead of the table
+                drag = { id: e.pointerId, x: e.clientX, y: e.clientY, world, moved: false, ghost: !!(this.handlers.hitGhost && this.handlers.hitGhost(world)) };
             } else if (ptrs.size === 2) {
                 const [a, b] = [...ptrs.values()];
                 pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) };
@@ -203,7 +205,11 @@ export class BoardView {
                 if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
                     drag.moved = true;
                     try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
-                    svg.classList.add('tnm-panning');
+                    if (!drag.ghost) svg.classList.add('tnm-panning');
+                }
+                if (drag.moved && drag.ghost) {
+                    this.handlers.onGhostDrag(this.worldFromEvent(e), drag.world);
+                    return;
                 }
                 if (drag.moved) {
                     const now = this.worldFromEvent(e);
@@ -220,10 +226,12 @@ export class BoardView {
             ptrs.delete(e.pointerId);
             if (ptrs.size < 2) pinch = null;
             if (drag && drag.id === e.pointerId) {
-                const wasClick = !drag.moved && e.type === 'pointerup';
+                const wasClick = !drag.moved && e.type === 'pointerup', d = drag;
                 drag = null;
                 svg.classList.remove('tnm-panning');
-                if (wasClick && this.handlers.onClick) this.handlers.onClick(this.worldFromEvent(e));
+                if (d.ghost && d.moved) this.handlers.onGhostDrop(this.worldFromEvent(e), d.world);
+                else if (wasClick && d.ghost) this.handlers.onGhostClick(this.worldFromEvent(e));
+                else if (wasClick && this.handlers.onClick) this.handlers.onClick(this.worldFromEvent(e));
             }
         };
         svg.addEventListener('pointerup', end);
