@@ -66,6 +66,17 @@
 .tnm-track { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tnm-deck { font-size: 12px; margin-top: 4px; text-align: center; }
 
+.tnm-bag { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 11px; margin-top: 4px; max-width: 232px; }
+.tnm-bag:empty { display: none; }
+.tnm-bag-title { opacity: .75; }
+.tnm-bag-item { display: inline-flex; align-items: center; gap: 1px; }
+.tnm-bag-item svg { width: 22px; height: 22px; overflow: visible; }
+.tnm-candidates { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.tnm-candidate { width: 33px; height: 33px; border-radius: 5px; border: 2px dashed rgba(0,0,0,.35); box-sizing: border-box; background: rgba(255,255,255,.5); }
+.tnm-candidate svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tnm-candidate.tnm-selectable { cursor: pointer; border-color: #1f6fd0; }
+.tnm-candidate.tnm-selectable:hover { background: #fff; border-style: solid; }
+
 /* ---------- score track ---------- */
 .tnm-track-body { fill: #fff; stroke: #222; stroke-width: 1.5; }
 .tnm-track-goal { fill: #f6d55c; }

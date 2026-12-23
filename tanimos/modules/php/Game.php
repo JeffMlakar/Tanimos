@@ -32,6 +32,13 @@ class Game extends \Bga\GameFramework\Table
     public const OPTION_SUPPLY = 101;
     public const SUPPLY_CHOOSE = 1;
     public const SUPPLY_RANDOM = 2;
+    /** Two random shapes are drawn and the player chooses which one goes on offer. */
+    public const SUPPLY_PICK2 = 3;
+    /** The offer is refilled from a bag of complete tangram sets. */
+    public const SUPPLY_BAG = 4;
+    /** One tangram set, and how many of them go into the bag each time it is empty. */
+    public const TANGRAM_SET = ['S', 'S', 'M', 'L', 'L', 'Q', 'P'];
+    public const BAG_SETS = 2;
 
     public const CACHE_SIZE = 3;
     public const OFFER_SIZE = 3;
@@ -97,8 +104,8 @@ class Game extends \Bga\GameFramework\Table
 
     public function supplyMode(): int
     {
-        return (int) ($this->bga->tableOptions->get(self::OPTION_SUPPLY) ?? self::SUPPLY_CHOOSE) === self::SUPPLY_RANDOM
-            ? self::SUPPLY_RANDOM : self::SUPPLY_CHOOSE;
+        $mode = (int) ($this->bga->tableOptions->get(self::OPTION_SUPPLY) ?? self::SUPPLY_CHOOSE);
+        return in_array($mode, [self::SUPPLY_RANDOM, self::SUPPLY_PICK2, self::SUPPLY_BAG], true) ? $mode : self::SUPPLY_CHOOSE;
     }
 
     // ---- players ---------------------------------------------------------------------------
@@ -159,6 +166,47 @@ class Game extends \Bga\GameFramework\Table
             $board->add(Geo::makePiece($p['t'], $p['ori'], $p['pos'], $p['id']));
         }
         return $board;
+    }
+
+    /** Shapes left in the bag (option "Bag"), as a list of types. Refilled when it is empty. */
+    public function bag(): array
+    {
+        return $this->bga->globals->get('bag', []) ?? [];
+    }
+
+    /** Draw one shape from the bag at random; an empty bag is first refilled with new sets. */
+    public function drawFromBag(): string
+    {
+        $bag = $this->bag();
+        if (!$bag) {
+            for ($i = 0; $i < self::BAG_SETS; $i++) {
+                $bag = array_merge($bag, self::TANGRAM_SET);
+            }
+        }
+        $i = bga_rand(0, count($bag) - 1);
+        $type = $bag[$i];
+        array_splice($bag, $i, 1);
+        $this->bga->globals->set('bag', $bag);
+        return $type;
+    }
+
+    /** Number of shapes of each type in the bag, or null when the table does not use a bag. */
+    public function bagCounts(): ?array
+    {
+        if ($this->supplyMode() !== self::SUPPLY_BAG) {
+            return null;
+        }
+        $counts = array_fill_keys(Geo::TYPES, 0);
+        foreach ($this->bag() as $t) {
+            $counts[$t]++;
+        }
+        return $counts;
+    }
+
+    /** The two shapes the active player is choosing between (option "Draw two, offer one"). */
+    public function refillChoice(): ?array
+    {
+        return $this->bga->globals->get('refill', null);
     }
 
     public function randomPieceType(): string
@@ -255,6 +303,7 @@ class Game extends \Bga\GameFramework\Table
         $result['goalDefs'] = Goals::CARDS;
         $result['target'] = $this->targetScore();
         $result['supplyMode'] = $this->supplyMode();
+        $result['bag'] = $this->bagCounts();
         return $result;
     }
 
@@ -297,6 +346,13 @@ class Game extends \Bga\GameFramework\Table
         // The three shapes to choose from.
         foreach (self::INITIAL_OFFER as $i => $t) {
             $this->createPiece($t, 'offer', $i + 1);
+        }
+        if ($this->supplyMode() === self::SUPPLY_BAG) {
+            $bag = [];
+            for ($i = 0; $i < self::BAG_SETS; $i++) {
+                $bag = array_merge($bag, self::TANGRAM_SET);
+            }
+            $this->bga->globals->set('bag', $bag);
         }
 
         // Players take shapes in turn until everyone has 3; then the first player plays the first shape.

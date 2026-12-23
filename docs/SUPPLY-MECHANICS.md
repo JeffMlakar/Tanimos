@@ -114,7 +114,8 @@ question, and it needs human play to tune).
 2. Try **B (Bag)** in the same playtests: it is the same components with one sentence less.
 3. If human games with Pick 2 still feel too easy, add **E: cache of 2**.
 
-On Board Game Arena today: "Choose" and "Random" are table options. A, B and D are small additions (the server already creates each new shape in one place,
+On Board Game Arena today: **Choose**, **Random**, **A (Draw two, offer one)** and **B (Bag)** are
+table options ("New shapes"), so all four can be playtested. C and D are small additions (the server already creates each new shape in one place,
 `Game::randomPieceType` / `DraftPiece::actDraft`).
 
 ## Sources for the mechanics compared

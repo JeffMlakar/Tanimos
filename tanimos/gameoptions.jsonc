@@ -21,6 +21,16 @@
         "name": "Random replacement",
         "tmdisplay": "Random replacement",
         "description": "After taking one of the 3 shapes on offer, a random shape replaces it."
+      },
+      "3": {
+        "name": "Draw two, offer one",
+        "tmdisplay": "Draw two, offer one",
+        "description": "After taking one of the 3 shapes on offer, two random shapes are drawn: you choose which of the two goes on offer."
+      },
+      "4": {
+        "name": "Bag",
+        "tmdisplay": "Bag",
+        "description": "After taking one of the 3 shapes on offer, a shape drawn from a bag of complete tangram sets replaces it. The contents of the bag are public."
       }
     },
     "default": 1

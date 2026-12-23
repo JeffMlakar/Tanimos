@@ -102,8 +102,17 @@ shapes. **[ruling]**
 ### 2. Take a new shape
 
 Take one of the three shapes on offer into your cache. Then choose **any of the five types** from
-the supply and put it on offer in its place. (Board Game Arena also offers a variant where the
-replacement is random; see [SUPPLY-MECHANICS.md](SUPPLY-MECHANICS.md) for this and other ideas.)
+the supply and put it on offer in its place.
+
+Variants under test (table option "New shapes" on Board Game Arena; the reasons and the numbers
+are in [SUPPLY-MECHANICS.md](SUPPLY-MECHANICS.md)):
+
+- **Random replacement** — a random shape replaces the one you took (chances as in a tangram set:
+  small and large triangle 2 in 7 each, the others 1 in 7 each).
+- **Draw two, offer one** — two random shapes are drawn; you choose which of the two goes on offer.
+- **Bag** — the replacement is drawn from a bag that holds two complete tangram sets (4 small, 2
+  medium and 4 large triangles, 2 squares, 2 parallelograms). Everyone can see what is left in
+  the bag. When the bag is empty it is filled again with two new sets.
 
 Your cache is back to 3 shapes and the next player takes their turn.
 

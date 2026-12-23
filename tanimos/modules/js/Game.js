@@ -34,12 +34,19 @@ class DraftPiece {
     onLeavingState() { this.game.leaveTurnState(); }
 }
 
+class ChooseRefill {
+    constructor(game, bga) { this.game = game; this.bga = bga; }
+    onEnteringState(args, isCurrentPlayerActive) { this.game.enterRefill(args, isCurrentPlayerActive); }
+    onLeavingState() { this.game.leaveRefill(); }
+}
+
 export class Game {
     /** @param {Bga} bga */
     constructor(bga) {
         this.bga = bga;
         this.bga.states.register('PlacePiece', new PlacePiece(this, bga));
         this.bga.states.register('DraftPiece', new DraftPiece(this, bga));
+        this.bga.states.register('ChooseRefill', new ChooseRefill(this, bga));
         // exposed for tests and for driving the game from the browser console
         this.geo = G;
         this.bot = Bot;
@@ -86,6 +93,7 @@ export class Game {
             this.updatePanel(p.id);
         }
         this.setDeckCount(gamedatas.deckCount);
+        this.setBag(gamedatas.bag);
 
         this.applyStylePref();
         this.bga.userPreferences.onChange = (id) => { if (Number(id) === PREF_STYLE) this.applyStylePref(); };
@@ -110,6 +118,7 @@ export class Game {
                     <div class="tnm-slot" id="tnm-offer-2" data-slot="2"></div>
                     <div class="tnm-slot" id="tnm-offer-3" data-slot="3"></div>
                   </div>
+                  <div class="tnm-bag" id="tnm-bag"></div>
                 </div>
               </div>
               <div class="tnm-top">
@@ -245,6 +254,24 @@ export class Game {
         document.getElementById('tnm-deck').textContent = _('Goal cards left: ${n}').replace('${n}', n);
     }
 
+    /** Contents of the bag (table option "Bag"): { S: n, ... } or null when there is no bag. */
+    setBag(counts) {
+        const el = document.getElementById('tnm-bag');
+        el.replaceChildren();
+        if (!counts) return;
+        const total = G.TYPES.reduce((a, t) => a + Number(counts[t] || 0), 0);
+        el.insertAdjacentHTML('beforeend', `<span class="tnm-bag-title">${total ? _('In the bag:') : _('The bag is empty: it is refilled at the next draw')}</span>`);
+        for (const t of G.TYPES) {
+            if (!Number(counts[t])) continue;
+            const item = document.createElement('span');
+            item.className = 'tnm-bag-item';
+            item.title = this.pieceNames[t];
+            item.appendChild(Rn.pieceIcon(t));
+            item.insertAdjacentHTML('beforeend', `<b>${counts[t]}</b>`);
+            el.appendChild(item);
+        }
+    }
+
     addBoardPiece(p, animate) {
         const shape = G.makePiece(p.t, p.ori, p.pos, p.id);
         this.board.add(shape);
@@ -273,11 +300,42 @@ export class Game {
     }
 
     enterDraft(args, active) {
-        this.draftArgs = args || { chooseReplacement: true, setup: false };
+        this.draftArgs = args || { chooseReplacement: true, setup: false, supplyMode: 1 };
         this.mode = active ? 'draft' : null;
         this.draftSlot = null;
         if (active) for (const el of document.querySelectorAll('#tnm-offer .tnm-pc')) el.classList.add('tnm-selectable');
         this.refreshStatus();
+    }
+
+    /** Table option "Draw two, offer one": the two drawn shapes wait in the empty place of the offer. */
+    enterRefill(args, active) {
+        this.refillArgs = args || { slot: 0, types: [] };
+        this.mode = active ? 'refill' : null;
+        const slot = this.offerSlot(this.refillArgs.slot);
+        if (slot) {
+            slot.querySelectorAll('.tnm-candidates').forEach((e) => e.remove());
+            const box = document.createElement('div');
+            box.className = 'tnm-candidates';
+            this.refillArgs.types.forEach((t, i) => {
+                const c = document.createElement('div');
+                c.className = 'tnm-candidate' + (active ? ' tnm-selectable' : '');
+                c.title = this.pieceNames[t];
+                c.dataset.choice = i;
+                c.appendChild(Rn.pieceIcon(t));
+                if (active) c.addEventListener('click', () => this.chooseRefill(i));
+                box.appendChild(c);
+            });
+            slot.appendChild(box);
+        }
+        this.refreshStatus();
+    }
+    leaveRefill() {
+        this.mode = null;
+        this.root.querySelectorAll('.tnm-candidates').forEach((e) => e.remove());
+    }
+    chooseRefill(choice) {
+        if (this.mode !== 'refill') return;
+        this.bga.actions.performAction('actRefill', { choice });
     }
 
     leaveTurnState() {
@@ -330,9 +388,22 @@ export class Game {
                 }
                 sb.addActionButton(_('Cancel'), () => this.cancelSelection(), { color: 'secondary' });
             } else {
-                sb.setTitle(_('Take this shape? A random shape will take its place'));
+                sb.setTitle({
+                    3: _('Take this shape? You will then choose which of two random shapes goes on offer'),
+                    4: _('Take this shape? A shape drawn from the bag will take its place'),
+                }[this.draftArgs.supplyMode] || _('Take this shape? A random shape will take its place'));
                 sb.addActionButton(_('Confirm'), () => this.bga.actions.performAction('actDraft', { slot: this.draftSlot, replacement: 'X' }));
                 sb.addActionButton(_('Cancel'), () => this.cancelSelection(), { color: 'secondary' });
+            }
+        } else if (state === 'ChooseRefill') {
+            if (this.mode !== 'refill') {
+                sb.setTitle(_('${actplayer} must choose which shape goes on offer'));
+            } else {
+                sb.setTitle(_('${you} must choose which of these two shapes goes on offer'));
+                this.refillArgs.types.forEach((t, i) => {
+                    const b = sb.addActionButton('', () => this.chooseRefill(i), { color: 'secondary', title: this.pieceNames[t], classes: 'tnm-btn-piece' });
+                    b.appendChild(Rn.pieceIcon(t));
+                });
             }
         }
     }
@@ -508,6 +579,12 @@ export class Game {
             const d = Bot.chooseDraft(this.board, cache, goals, offer, rnd);
             return this.bga.actions.performAction('actDraft', { slot: d.slot, replacement: this.draftArgs.chooseReplacement ? d.replacement : 'X' });
         }
+        if (state === 'ChooseRefill') {
+            const need = Bot.neededTypes(this.board, cache, goals);
+            const rank = (t) => (need.includes(t) ? need.indexOf(t) : 99);
+            const [a, b] = this.refillArgs.types;
+            return this.bga.actions.performAction('actRefill', { choice: rank(b) < rank(a) ? 1 : 0 });
+        }
         if (state === 'PlacePiece') {
             const m = Bot.chooseMove(this.board, cache, goals, rnd);
             if (!m) return this.bga.actions.performAction('actDiscard', { pieceId: Number(cacheEls[0].dataset.id) });
@@ -571,6 +648,28 @@ export class Game {
         const fresh = this.pieceEl(args.newPiece);
         fresh.classList.add('tnm-pc-new');
         this.offerSlot(args.slot).appendChild(fresh);
+        setTimeout(() => fresh.classList.remove('tnm-pc-new'), 900);
+        if (args.bag !== undefined) this.setBag(args.bag);
+        await this.pause(400);
+    }
+
+    async notif_pieceTaken(args) {
+        const el = document.getElementById(`tnm-pc-${args.pieceId}`);
+        if (el) {
+            el.classList.remove('tnm-selectable', 'tnm-selected');
+            el.classList.add('tnm-pc-new');
+            this.cacheEl(this.playerIdOfNo(args.playerNo)).appendChild(el);
+            setTimeout(() => el.classList.remove('tnm-pc-new'), 900);
+        }
+        await this.pause(400);
+    }
+
+    async notif_offerRefilled(args) {
+        const slot = this.offerSlot(args.slot);
+        slot.querySelectorAll('.tnm-candidates').forEach((e) => e.remove());
+        const fresh = this.pieceEl(args.newPiece);
+        fresh.classList.add('tnm-pc-new');
+        slot.appendChild(fresh);
         setTimeout(() => fresh.classList.remove('tnm-pc-new'), 900);
         await this.pause(400);
     }

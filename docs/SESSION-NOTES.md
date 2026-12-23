@@ -16,7 +16,8 @@ analyse goals and mechanics, write the docs).
 - **Interface**: SVG table (pan, zoom, rotate in 45° steps), snap-to-legal placement with rotate
   and flip, goal hint before confirming, goal cards with large tooltips, score track with shape
   markers, black-and-white and colour styles, completed-card piles.
-- **Options**: points to win 10 / 15 / 20; new shapes chosen or random.
+- **Options**: points to win 10 / 15 / 20; new shapes: chosen, random, "draw two, offer one", or
+  drawn from a bag of tangram sets.
 - **Bot** (PHP for zombie turns, JS twin for tests and simulations) and a **simulator**
   (`tools/sim.mjs`) that plays thousands of games under six supply mechanics.
 - **Docs**: rule book, rulings, goal analysis, supply-mechanic proposals, future improvements.
@@ -30,6 +31,10 @@ analyse goals and mechanics, write the docs).
 | 1027706 | 4 players, 10 points, random | Forged and out-of-turn actions from two seats; then the PHP zombie for every seat (▶ in the toolbar) | All forged actions rejected; ended 10–6–3–2 after 27 shapes |
 | 1029706 | 2 players, 15 points, choose | JS bots; one goal-completing move made through the interface to check the hint and the scoring animation; replay opened and run to the end | Ended 16–11 after 17 shapes; replay ended in the same position |
 | 1024806 | 2 players, 15 points, choose | `debug_stuck` to force "no shape fits": discard through the interface; forged placements (far away, overlapping) rejected with the right messages; zombies to the end | Ended 16–12; the discard and one outline goal are in the statistics |
+| 1025806 | 3 players, 15 points, choose | PHP zombies for every seat | Ended 16–2–0 after 25 shapes |
+| 1021906 | 2 players, 10 points, draw two | First draft and refill choice by hand through the interface; rest by the JS bots | Ended 10–7 after 15 shapes |
+| 1025906 | 3 players, 15 points, bag | PHP zombies for every seat; bag contents watched in the interface | Ended 17–11–7 after 39 shapes; the bag was emptied and refilled several times |
+| 1029906 | 3 players, 10 points, draw two | PHP zombies for every seat (covers the zombie of the refill choice) | Ended 12–6–3 after 28 shapes |
 
 Also checked: page reload shows the same position as live play; spectator view; colour style;
 narrow (phone-width) iframe renders, scaled by BGA.
@@ -46,7 +51,9 @@ narrow (phone-width) iframe renders, scaled by BGA.
 
 - **Nothing is pushed to GitHub**: `git push` is refused for both repositories (HTTP 403, the
   credential stored on this machine has no write access). All work is committed locally.
-- 3-player table on Studio, turn-based mode, dummy translations, a real phone.
+- Turn-based mode, dummy translations, a real phone.
+- The bag is now filled during setup (before, at the first draw): deployed after the bag table
+  was played, so not yet seen on a table.
 - Card scores were read by eye from the images: worth one proof-read against the originals
   (`tools/build_goals.py`, the `SCORES` list).
 - Art is not uploaded; the game page has no description.

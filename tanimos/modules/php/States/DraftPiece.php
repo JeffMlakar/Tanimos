@@ -28,6 +28,7 @@ class DraftPiece extends GameState
     {
         return [
             'chooseReplacement' => $this->game->supplyMode() === Game::SUPPLY_CHOOSE,
+            'supplyMode' => $this->game->supplyMode(),
             'setup' => count($this->game->getPieces('board')) === 0,
         ];
     }
@@ -45,14 +46,30 @@ class DraftPiece extends GameState
         if ($taken === null) {
             throw new UserException(clienttranslate('There is no shape there'));
         }
-        if ($this->game->supplyMode() === Game::SUPPLY_CHOOSE) {
-            if (!isset(Geo::DEFS[$replacement])) {
-                throw new UserException(clienttranslate('Choose the shape that replaces the one you took'));
-            }
-        } else {
-            $replacement = $this->game->randomPieceType();
+        $mode = $this->game->supplyMode();
+        if ($mode === Game::SUPPLY_CHOOSE && !isset(Geo::DEFS[$replacement])) {
+            throw new UserException(clienttranslate('Choose the shape that replaces the one you took'));
         }
         $this->bga->db->execute("UPDATE `piece` SET `piece_location` = 'cache', `piece_arg` = ? WHERE `piece_id` = ?", [$activePlayerNo, $taken['id']]);
+
+        if ($mode === Game::SUPPLY_PICK2) {
+            // The slot stays empty until the player has chosen between two random shapes.
+            $this->bga->globals->set('refill', ['slot' => $slot, 'types' => [$this->game->randomPieceType(), $this->game->randomPieceType()]]);
+            $this->bga->notify->all('pieceTaken', clienttranslate('${player_name} takes a ${piece_name}'), [
+                'playerNo' => $activePlayerNo,
+                'pieceType' => $taken['t'],
+                'pieceId' => $taken['id'],
+                'slot' => $slot,
+            ]);
+            return ChooseRefill::class;
+        }
+
+        // In the random and bag modes the client's choice is ignored.
+        if ($mode === Game::SUPPLY_RANDOM) {
+            $replacement = $this->game->randomPieceType();
+        } elseif ($mode === Game::SUPPLY_BAG) {
+            $replacement = $this->game->drawFromBag();
+        }
         $new = $this->game->createPiece($replacement, 'offer', $slot);
         $this->bga->notify->all('pieceDrafted', clienttranslate('${player_name} takes a ${piece_name}; a ${new_piece_name} replaces it'), [
             'playerNo' => $activePlayerNo,
@@ -61,6 +78,7 @@ class DraftPiece extends GameState
             'pieceId' => $taken['id'],
             'slot' => $slot,
             'newPiece' => $new,
+            'bag' => $this->game->bagCounts(),
         ]);
         return NextPlayer::class;
     }
@@ -78,6 +96,6 @@ class DraftPiece extends GameState
         $good = array_values(array_filter($offer, fn ($p) => isset($wanted[$p['t']])));
         $pick = $this->getRandomZombieChoice($good ?: $offer);
         $types = array_keys($wanted) ?: Geo::TYPES;
-        return $this->actDraft($pick['arg'], $this->getRandomZombieChoice($types), $playerNo);
+        return $this->actDraft($pick['arg'], (string) $this->getRandomZombieChoice($types), $playerNo);
     }
 }

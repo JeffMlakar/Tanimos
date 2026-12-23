@@ -6,12 +6,12 @@ Ordered by how much I think each is worth. Nothing here is started unless it say
 
 1. **Shape supply.** The rule-book rule (choose any replacement) lets a player get a shape they
    want on 98–99% of turns. Alternatives with simulation numbers are in
-   [SUPPLY-MECHANICS.md](SUPPLY-MECHANICS.md). "Random replacement" is already a table option;
-   "two random, choose one" and "blind draw" would each take about an hour to add as options.
+   [SUPPLY-MECHANICS.md](SUPPLY-MECHANICS.md). "Random", "Draw two, offer one" and "Bag" are
+   table options today; the Ticket-to-Ride blind draw and the limited pool are not built yet.
 2. **Rulings to confirm**: R1 (two dots on one side), R3 (figure may be embedded), R13 (immediate
    end) in [RULES-ANALYSIS.md](RULES-ANALYSIS.md).
 3. **Card values.** [GOALS-ANALYSIS.md](GOALS-ANALYSIS.md) lists the cards that pay much more or
-   less per turn than the others, and the four whose mirror number can never be scored.
+   less per turn than the others, and the seven whose mirror number can never be scored.
 4. **More cards.** `tools/` can check any new figure (buildable under the two-dot rule? symmetric?
    how fast do bots complete it?). Ideas: 5-shape figures worth 5–6, figures with a hole, "any two
    cards at once" bonus.

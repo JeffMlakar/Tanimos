@@ -43,6 +43,8 @@ Game-specific lessons from this project are in its `docs/09-field-notes-tanimos.
 - Any change to `geo.js` must be mirrored in `Geo.php`/`Board.php` (and bot.js ↔ Bot.php), then:
   `node tanimos/tests/gen_vectors.mjs && php tanimos/tests/geo_test.php`.
 - Player identifiers in game data are player numbers (`setUseNo(true)`).
+- States: `DraftPiece` (20) → [`ChooseRefill` (21), only with the "draw two" option] → `NextPlayer` (30)
+  → `PlacePiece` (10) → `DraftPiece` …, `EndScore` (98).
 - One PHP state class per state in `modules/php/States/`. Every action validates on the server from
   fresh data. Every player state has a working `zombie`.
 - All information is public in this game (goal cards and caches are face up).
