@@ -8,5 +8,14 @@
       "2": { "name": "Colour", "cssPref": "tnm_style_colour" }
     },
     "default": 1
+  },
+  "101": {
+    "name": "Mouse wheel over the table",
+    "needReload": false,
+    "values": {
+      "1": { "name": "Zooms the table" },
+      "2": { "name": "Scrolls the page (Ctrl + wheel zooms)" }
+    },
+    "default": 1
   }
 }
