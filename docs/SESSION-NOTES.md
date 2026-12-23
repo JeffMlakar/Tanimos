@@ -1,0 +1,59 @@
+# Tanimos — session notes
+
+## Session 1 — 23 December 2026
+
+Request: `prompts/01_InitialPrompt.txt` (build Tanimos on BGA Studio, test it, playtest it,
+analyse goals and mechanics, write the docs).
+
+### What exists now
+
+- **Studio project `tanimos`** (game id 17022), private, never submitted for alpha. The game is
+  playable from setup to final ranking for 2–4 players.
+- **Rules engine** in exact integer geometry, written in JavaScript and PHP and checked against
+  each other (2,450 generated cases, all equal).
+- **All 36 goal cards** digitised from `references/v4_TangramGoals_Easy*.png` by
+  `tools/extract_goals.py`; shapes verified by eye against overlays; scores read by eye.
+- **Interface**: SVG table (pan, zoom, rotate in 45° steps), snap-to-legal placement with rotate
+  and flip, goal hint before confirming, goal cards with large tooltips, score track with shape
+  markers, black-and-white and colour styles, completed-card piles.
+- **Options**: points to win 10 / 15 / 20; new shapes chosen or random.
+- **Bot** (PHP for zombie turns, JS twin for tests and simulations) and a **simulator**
+  (`tools/sim.mjs`) that plays thousands of games under six supply mechanics.
+- **Docs**: rule book, rulings, goal analysis, supply-mechanic proposals, future improvements.
+- **Art**: generated box / icon / banner drafts in `art/out/` (not uploaded to Studio).
+
+### Played on Studio (observed, not just read)
+
+| Table | Setup | How it was played | Result |
+|---|---|---|---|
+| 1022706 | 2 players, 15 points, choose | First turns by hand through the interface (draft, replacement buttons, rotate with R, snap, confirm by button and by Enter); rest by the JS bot in two browser tabs | Ended 17–13 after 26 shapes; statistics filled in |
+| 1027706 | 4 players, 10 points, random | Forged and out-of-turn actions from two seats; then the PHP zombie for every seat (▶ in the toolbar) | All forged actions rejected; ended 10–6–3–2 after 27 shapes |
+| 1029706 | 2 players, 15 points, choose | JS bots; one goal-completing move made through the interface to check the hint and the scoring animation; replay opened and run to the end | Ended 16–11 after 17 shapes; replay ended in the same position |
+| 1024806 | 2 players, 15 points, choose | `debug_stuck` to force "no shape fits": discard through the interface; forged placements (far away, overlapping) rejected with the right messages; zombies to the end | Ended 16–12; the discard and one outline goal are in the statistics |
+
+Also checked: page reload shows the same position as live play; spectator view; colour style;
+narrow (phone-width) iframe renders, scaled by BGA.
+
+### Bugs found by playing, all fixed
+
+- Score markers were not positioned after a page reload (`gamedatas.players[].score` is not
+  provided by the framework when `getAllDatas` builds its own player list).
+- With 4 players two of the markers were clipped off the score track.
+- Enter did not confirm a placement (BGA uses Enter for the chat).
+- The player's own goal cards were below the table, out of view; they are now in a bar above it.
+
+### Not done / not verified
+
+- **Nothing is pushed to GitHub**: `git push` is refused for both repositories (HTTP 403, the
+  credential stored on this machine has no write access). All work is committed locally.
+- 3-player table on Studio, turn-based mode, dummy translations, a real phone.
+- Card scores were read by eye from the images: worth one proof-read against the originals
+  (`tools/build_goals.py`, the `SCORES` list).
+- Art is not uploaded; the game page has no description.
+- Rulings in `RULES-ANALYSIS.md` are my interpretations until the designer confirms them.
+
+### Where to pick up
+
+1. Designer's answers to the questions in `RULES-ANALYSIS.md` and the choice of supply mechanic.
+2. A human game (designer vs. Claude, or designer vs. friends on Studio).
+3. Interface items 1–3 of `FUTURE-IMPROVEMENTS.md`.

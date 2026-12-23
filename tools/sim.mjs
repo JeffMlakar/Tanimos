@@ -9,6 +9,7 @@
 //   distinct  the player chooses, but not a type that is already on offer    (offer = 3 different types)
 //   rival     the NEXT player chooses the replacement
 //   blind     take a shape on offer (random refill) OR draw a random shape unseen   (Ticket to Ride style)
+//   pick2     two random shapes are drawn; the player chooses which of the two refills the offer
 //   bag       a random shape from a finite bag of complete tangram sets refills the offer;
 //             placed shapes never return, the bag is refilled with a new set when empty
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -58,6 +59,12 @@ export function playGame({ nPlayers = 2, mode = 'choose', target = 15, seed = 1,
                 const want = Bot.neededTypes(board, next.cache, next.goals);
                 slotObj.t = want[0] || G.TYPES[rnd(G.TYPES.length)];
             } else if (mode === 'bag') slotObj.t = fromBag();
+            else if (mode === 'pick2') {
+                const a = weighted(rnd), b = weighted(rnd);
+                const after = Bot.neededTypes(board, p.cache.concat([got]), p.goals);
+                const ia = after.indexOf(a), ib = after.indexOf(b);
+                slotObj.t = ib >= 0 && (ia < 0 || ib < ia) ? b : a;
+            }
             else slotObj.t = weighted(rnd);               // random, blind
         }
         p.cache.push(got);
