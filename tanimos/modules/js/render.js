@@ -112,7 +112,8 @@ export function markerSvg(playerNo, color, pointing = 'right') {
  * Returns { el, setScore(playerNo, score) }.
  */
 export function scoreTrack(max, target, players) {
-    const STEP = 20, W = 132, TOP = 14, H = TOP * 2 + STEP * max;
+    // taller steps when the track is short, so that it fills its box
+    const STEP = Math.max(18, Math.min(30, Math.round(400 / (max + 1)))), W = 132, TOP = 14, H = TOP * 2 + STEP * max;
     const y = (v) => TOP + STEP * (max - Math.min(v, max));
     const svg = svgEl('svg', { class: 'tnm-track', viewBox: `0 0 ${W} ${H}`, width: W, height: H });
     const X0 = 46, X1 = 86;

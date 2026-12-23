@@ -82,7 +82,7 @@ export class Game {
             for (const pc of p.cache) this.cacheEl(p.id).appendChild(this.pieceEl(pc));
             for (const id of p.goals) this.goalsEl(p.id).appendChild(this.goalEl(id));
             for (const s of p.scored) this.scoredEl(p.id).appendChild(this.scoredGoalEl(s));
-            this.track.setScore(p.no, Number(p.score));
+            this.track.setScore(p.no, Number(p.score) || 0);
             this.updatePanel(p.id);
         }
         this.setDeckCount(gamedatas.deckCount);

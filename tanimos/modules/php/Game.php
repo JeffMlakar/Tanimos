@@ -243,6 +243,7 @@ class Game extends \Bga\GameFramework\Table
             $result['players'][(int) $player['player_id']] = [
                 'id' => (int) $player['player_id'],
                 'no' => $no,
+                'score' => $this->bga->playerScore->get($no),
                 'goals' => $this->goalsInHand($no),
                 'cache' => $this->getPieces('cache', $no),
                 'scored' => array_values(array_filter($scored, fn ($g) => $g['playerNo'] === $no)),
