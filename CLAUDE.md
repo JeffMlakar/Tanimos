@@ -48,6 +48,9 @@ Game-specific lessons from this project are in its `docs/09-field-notes-tanimos.
 - One PHP state class per state in `modules/php/States/`. Every action validates on the server from
   fresh data. Every player state has a working `zombie`.
 - All information is public in this game (goal cards and caches are face up).
+- `actRotateGoal` (a player turns one of their own goal cards; display only) is the one action
+  allowed out of turn: `#[CheckAction(false)]`, declared on all three player states, body in
+  `Game::rotateGoal`, stored in the `goalRot` global. A new player state must declare it too.
 
 ## Commands
 

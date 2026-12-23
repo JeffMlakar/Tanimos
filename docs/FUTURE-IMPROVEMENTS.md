@@ -23,16 +23,24 @@ Ordered by how much I think each is worth. Nothing here is started unless it say
 
 1. Show all legal spots for the selected shape and orientation as faint outlines (today the shape
    snaps to the nearest legal spot within reach of the pointer).
-2. Drag a shape from the cache straight onto the table (today: click the shape, then click the table).
+2. Drag a shape from the cache straight onto the table (today: click the shape, then click the
+   table; once it is on the table it can be dragged).
 3. On hover of a goal card, highlight where on the table it is partly built (the bot's "plans"
    already compute this) — possibly as an optional beginner aid.
 4. A "show the last completed figure" button, and highlighting the figure when hovering a
    completed card.
-5. Phone layout: lower `game_interface_width.min` from 740 and test on a real phone; larger touch
-   targets for the rotate buttons; two-finger rotation of the held shape.
+5. Phone layout: lower `game_interface_width.min` from 740 and test on a real phone (the buttons
+   next to the shape, the card turn buttons and dragging a shape have only been used with a
+   mouse); two-finger rotation of the held shape.
 6. Sounds for placing and scoring.
 7. Colour-blind check of the colour style (red/green triangles differ in size, which helps).
 8. Game-specific log lines with a small picture of the shape instead of its name.
+9. Turning cards: a card on a diagonal makes the bar above the table taller and moves the table
+   down. If that annoys, reserve the height always, or turn the cards in a fixed square place.
+10. Let a player turn another player's card for their own view only (today only the owner turns
+    a card, and everyone sees it).
+11. Turning the shape being placed skips orientations with no legal spot anywhere on the table.
+    Check with players that this reads as helpful and not as "the button is broken".
 
 ## Code and release
 

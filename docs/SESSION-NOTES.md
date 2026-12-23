@@ -13,9 +13,10 @@ analyse goals and mechanics, write the docs).
   each other (2,450 generated cases, all equal).
 - **All 36 goal cards** digitised from `references/v4_TangramGoals_Easy*.png` by
   `tools/extract_goals.py`; shapes verified by eye against overlays; scores read by eye.
-- **Interface**: SVG table (pan, zoom, rotate in 45° steps), snap-to-legal placement with rotate
-  and flip, goal hint before confirming, goal cards with large tooltips, score track with shape
-  markers, black-and-white and colour styles, completed-card piles.
+- **Interface**: SVG table (pan, zoom, rotate in 45° steps), snap-to-legal placement with turn,
+  flip, confirm and cancel buttons next to the shape, goal hint before confirming, goal cards
+  that their owner can turn, large tooltips, score track with shape markers, black-and-white and
+  colour styles with a switch on the table, completed-card piles.
 - **Options**: points to win 10 / 15 / 20; new shapes: chosen, random, "draw two, offer one", or
   drawn from a bag of tangram sets.
 - **Bot** (PHP for zombie turns, JS twin for tests and simulations) and a **simulator**
@@ -57,12 +58,29 @@ narrow (phone-width) iframe renders, scaled by BGA.
 - A button on the table switches between colour and black and white.
 - Played on table 1020316 (2 players): card turned out of turn and seen from the other seat
   after a reload; turning another player's card by a forged call rejected; shape dropped on a red
-  spot, turned and confirmed with the on-table buttons.
+  spot, turned and confirmed with the on-table buttons. Zombies to the end: 10–7.
+
+### Second round of feedback (same day)
+
+The designer asked for two corrections; both are in commit `32f9fa9`.
+
+- **Goal cards**: the whole card turns (numbers and labels too), not only the figure on it. The
+  turn buttons are under the card and stay still. The tooltip shows the card upright.
+- **Moving a shape after turning it**: a shape that was set down can be dragged, picked up by
+  clicking it (it then follows the pointer until the next click), or set down elsewhere by
+  clicking another place. It keeps its orientation.
+- Bug found while testing: of two turn clicks sent at once, the server kept only one. The client
+  now sends one request at a time, and only the latest position of each card.
+- Played on table 1021416 (2 players): cards turned by 45°, 90° and 135° seen from the other seat
+  after a reload; a flipped parallelogram set down on a red spot, dragged next to a triangle
+  (snapped), picked up and set down again. Zombies to the end: 10–5.
+- Not tried: dragging the shape and the turn buttons on a touch screen.
 
 ### Not done / not verified
 
-- **Nothing is pushed to GitHub**: `git push` is refused for both repositories (HTTP 403, the
-  credential stored on this machine has no write access). All work is committed locally.
+- **Pushing is done by the designer**: `git push` from this machine is refused for both
+  repositories (HTTP 403, the stored credential has no write access). Commits are made locally;
+  the commits after `3fb8c4b` were still unpushed when this was written.
 - Turn-based mode, dummy translations, a real phone.
 - The bag is now filled during setup (before, at the first draw): deployed after the bag table
   was played, so not yet seen on a table.
@@ -75,4 +93,5 @@ narrow (phone-width) iframe renders, scaled by BGA.
 
 1. Designer's answers to the questions in `RULES-ANALYSIS.md` and the choice of supply mechanic.
 2. A human game (designer vs. Claude, or designer vs. friends on Studio).
-3. Interface items 1–3 of `FUTURE-IMPROVEMENTS.md`.
+3. The designer's verdict on the placement controls and the turning cards after real play.
+4. Interface items 1–3 of `FUTURE-IMPROVEMENTS.md`.
