@@ -12,5 +12,7 @@ on one of your goal cards. First to 15 points wins.
 - [Ideas for the shape supply](docs/SUPPLY-MECHANICS.md)
 - [Future improvements](docs/FUTURE-IMPROVEMENTS.md)
 - [Session notes](docs/SESSION-NOTES.md)
+- [Production kit](production/README.md): printable rule book, cards, shapes and score track, box
+  art, 3D pictures, and the images and texts for the Board Game Arena game page
 
 The BGA project is in [`tanimos/`](tanimos). See [CLAUDE.md](CLAUDE.md) for the layout and commands.

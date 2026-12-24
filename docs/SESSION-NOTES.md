@@ -76,6 +76,26 @@ The designer asked for two corrections; both are in commit `32f9fa9`.
   (snapped), picked up and set down again. Zombies to the end: 10–5.
 - Not tried: dragging the shape and the turn buttons on a touch screen.
 
+### Production kit (same day, evening)
+
+Asked for: everything needed for the game on BGA and as a physical copy. It is in `production/`
+(`production/README.md` lists every file and how to rebuild it).
+
+- Print and play: goal cards (colour, black and white, backs, four player aids), shape sheets
+  (colour, black and white, with mirrored backs), score track with offer mat, tuck box net, a
+  six-page rule book, STL files of the five shapes for 3D printing.
+- Pictures: five Blender renders (cover, table, close-up, cards, banner) of a real bot game
+  (`tools/sim.mjs`, seed 5), box art (front, back, side, top) and a 3D box.
+- BGA media in `production/out/bga/` in the sizes the Game Metadata Manager asks for, with the
+  description texts in its README. **Nothing has been uploaded.**
+- New ruling R18: a physical copy holds 84 shapes (twelve tangram sets), from a simulation of the
+  shapes in play at the end of a game (`production/src/supply_stats.mjs`).
+- The diagrams in the rule book are checked by the rules code (legal examples are legal, the
+  illegal ones fail on the dots, the three goal examples score as exact, outline and mirror).
+- Checked by eye: screenshots of every page and picture. Not checked: a printed page (true scale,
+  front and back alignment, the tuck box folded), a 3D print of the STL files.
+- Blender rendered on the CPU; the GPU (OptiX and CUDA) hung while loading kernels.
+
 ### Not done / not verified
 
 - **Pushing is done by the designer**: `git push` from this machine is refused for both
@@ -86,7 +106,8 @@ The designer asked for two corrections; both are in commit `32f9fa9`.
   was played, so not yet seen on a table.
 - Card scores were read by eye from the images: worth one proof-read against the originals
   (`tools/build_goals.py`, the `SCORES` list).
-- Art is not uploaded; the game page has no description.
+- Art is not uploaded and the game page has no description: the files and texts are ready in
+  `production/out/bga/`.
 - Rulings in `RULES-ANALYSIS.md` are my interpretations until the designer confirms them.
 
 ### Where to pick up

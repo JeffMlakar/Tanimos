@@ -19,7 +19,8 @@ the lobby URL: 17022). The project is private on Studio and has not been release
 | `tools/` | Card digitising (`extract_goals.py`, `build_goals.py`), the playtest simulator (`sim.mjs`) |
 | `docs/` | `RULES.md` (rule book), `RULES-ANALYSIS.md` (rulings and open questions), `GOALS-ANALYSIS.md`, `SUPPLY-MECHANICS.md`, `FUTURE-IMPROVEMENTS.md`, `SESSION-NOTES.md` |
 | `references/`, `prompts/` | The designer's source material. Do not change |
-| `art/` | Generated box, icon and banner art (`make_art.py`) |
+| `art/` | First drafts of box, icon and banner art (`make_art.py`); superseded by `production/` |
+| `production/` | The production kit: print-and-play PDFs, rule book, box art, 3D renders, BGA media. **Generated** (`production/README.md`); `out/` is committed, `build/` is not |
 
 ## Knowledge base
 

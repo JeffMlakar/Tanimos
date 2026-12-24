@@ -25,6 +25,7 @@ which ones to change.** The ones I am least sure about are marked ⚠.
 | R15 | During setup, is the offer refilled by the same rule as in play? | Yes (the drafter chooses, or random in the variant). | Notes: "choosing one of the three, then replacing it". | `DraftPiece` |
 | R16 | May the replacement be the same type as the shape just taken? | Yes. | Notes say "any of the 5 types". Forbidding it is one of the proposed variants. | `actDraft` |
 | R17 | Flipping. | Any shape may be flipped; it only matters for the parallelogram. Dots are on both faces. | Notes. | orientations 8–15 |
+| R18 | How many shapes does a physical copy hold, and what if a type runs out? | 84 shapes = 12 tangram sets (24 small, 12 medium and 24 large triangles, 12 squares, 12 parallelograms). A type that has run out cannot be chosen for the offer. | In 1,200 simulated games (`production/src/supply_stats.mjs`) the shapes in play at the end (table + caches + offer) were at most 13 / 13 / 17 / 10 / 12 per type in 95% of games to 15 points, and 56–63 in total; 12 sets cover that except for the 13th medium triangle. Whole sets are also what the cutting sheet produces. | Physical edition only (printed rule book); the BGA supply stays unlimited (R10) |
 
 ## Questions for the designer
 

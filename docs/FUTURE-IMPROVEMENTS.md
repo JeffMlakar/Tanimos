@@ -44,8 +44,9 @@ Ordered by how much I think each is worth. Nothing here is started unless it say
 
 ## Code and release
 
-1. Upload the box, icon and banner (`art/out/`) through "Manage metadata images" on the Studio
-   project page, and set the display name "Tanimos" (the replay page shows `tanimos_displayed`).
+1. Upload the box, icon, title, banner and display pictures (`production/out/bga/`, with the
+   texts in its `README.md`) through the Game Metadata Manager on Studio, and set the display
+   name "Tanimos" (the replay page shows `tanimos_displayed`).
 2. Game presentation text and "How to play" for the game page; dummy-translation pass
    (every visible string is already wrapped for translation, not yet checked on Studio).
 3. Turn-based (asynchronous) mode test; 3-player table on Studio (2 and 4 were played).

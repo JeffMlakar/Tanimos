@@ -28,7 +28,8 @@ picture, you score the card. The first player to reach 15 points wins.
   A dot sits at every corner, and in the middle of every side that is twice as long as the
   matching side of the next smaller triangle. Two neighbouring dots on a side are therefore always
   **1** or **√2** apart.
-  The supply of shapes is unlimited. **[ruling]**
+  The supply of shapes is unlimited. **[ruling]** A physical copy holds 84 shapes (twelve tangram
+  sets); a type that has run out cannot be chosen for the offer. **[ruling]**
 
 - **36 goal cards.** Each shows a figure made of 3 or 4 shapes and three numbers:
   - top right — points for the **outline**;

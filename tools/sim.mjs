@@ -105,6 +105,7 @@ export function playGame({ nPlayers = 2, mode = 'choose', target = 15, seed = 1,
         discards: players.reduce((a, p) => a + p.discards, 0),
         wantHits: players.reduce((a, p) => a + p.wantHits, 0), topHits: players.reduce((a, p) => a + p.topHits, 0), drafts: players.reduce((a, p) => a + p.drafts, 0),
         goalLog,
+        board, offer: offer.map((o) => o.t), caches: players.map((p) => p.cache.slice()), hands: players.map((p) => p.goals.map((g) => g.id)), completed: players.map((p) => p.done.slice()),
         unfinished: players.flatMap((p) => p.goals.map((g) => ({ id: g.id, held: p.held[g.id] }))),
     };
 }
